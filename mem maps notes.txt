@@ -1,80 +1,600 @@
------------------------------
-Original Requirements
------------------------------
+================================================================================
+GPX BUILDER — CHANGE LOG & FEATURE HISTORY
+================================================================================
+Repository : https://github.com/francismuir/gpx
+Live App   : https://francismuir.github.io/gpx/
+Order      : Newest changes first (automatically updated with each change)
 
-I use a program called memory-maps on my Windows P.C. I want to create some of the functionality in a web based application that will run on my desktop and mobile browser. This is what I want to do.
 
-Load Open Street maps in to a window with the following functionality:
+================================================================================
+29 Nov 2026
+================================================================================
 
-1. Display the OSM layers such as the cycle map layer. Layers can be switched on or off.
+Prompt:
+  I have listed some changes that I would like to make to this app in the
+  attached file 20261129 - changes.md.
+  (Summary: Replace Load Demo Track with a "Load tracks" panel that discovers
+  files and folders from the gpx folder / GitHub and loads files or entire
+  folders without modifying existing loaded tracks; plus display, inspect,
+  preserve, and track-toggle-hide GPX <wpt> waypoints.)
+[15:10 UTC] Load Tracks from gpx Folder & GPX Standalone Waypoint (<wpt>) Support
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Removed "Load Demo Track" from the Tracks panel and added a new "Load
+    tracks" panel below it that automatically discovers .gpx files and folders
+    inside gpx/ (via local directory listing on localhost, the GitHub API on
+    GitHub Pages, localStorage cache, and a local fallback list).
+  - Clicking a .gpx file link loads that file as a read-only track in the
+    session; clicking a folder link (such as "Nice circular") loads all .gpx
+    files inside it without altering previously loaded tracks.
+  - Added full support for standalone GPX <wpt> waypoints: rendered as distinct
+    amber teardrop map pins, clickable to view metadata (name, description,
+    comment, type/symbol, coordinates, elevation, and Google Maps/Street View
+    links) in the Clicked Point Inspector and popup, preserved in GPX XML
+    View/Save exports, and automatically hidden when the parent track's
+    "Show Track" checkbox is turned off.
+
+
+================================================================================
+23 Nov 2026
+================================================================================
+
+Prompt:
+  Please add my prompts that resulted in the changes that you describe. Add
+  this below the date and above the timestamp.
+[08:55 UTC] Add User Prompts to Change Log Entries
+  Files   : mem maps notes.txt, AGENTS.md
+  Details :
+  - Added the verbatim user prompt(s) that triggered each change directly below
+    each date heading (or entry separator) and above each entry's [HH:MM UTC]
+    timestamp.
+  - Split the 7 Nov 2026 Light/Dark Mode Toggle (99c698c) and Waypoint Click
+    Behaviour (ba03592) entries so each aligns cleanly with its own commit and
+    prompt.
+  - Updated AGENTS.md so future automatic change-log entries always include the
+    triggering prompt directly above the timestamp.
+
+
+================================================================================
+22 Nov 2026
+================================================================================
+
+Prompt:
+  The file I have open (mem maps notes.txt) was intended to be a way of tracking
+  the changes I have made to the app so that I can see what changes I have
+  requested and that have been implemented without having to scroll through this
+  conversation. I realise that this is hard work and is a task that you could
+  perform much better than I can. Will you change this file and include details
+  about all the changes we have made. Can you update it atomatically when you
+  make changes. Don't worry about completely rewriting this document to improve
+  its layout and make it more useful. Basically I want to see what has changed
+  and when it changed.
+[18:28 UTC] Automated Change Log & Document Redesign
+  Files   : mem maps notes.txt, AGENTS.md
+  Details :
+  - Reorganised this file into a structured, reverse-chronological change log
+    covering every feature and fix implemented since the project began.
+  - Preserved the original requirements specification at the bottom of the file.
+  - Added a workspace rule (AGENTS.md) so future changes to the app are logged
+    here automatically with date, time, and summary details.
+
+
+================================================================================
+21 Nov 2026
+================================================================================
+
+Prompt:
+  when I click on the map or on a point on a route / track. I want an option to
+  open a new window displaying that location in Google Maps or Google Steet
+  view.
+[19:28 UTC] Google Maps & Google Street View Links  (commit e449b8d)
+  Files   : app.js, styles.css
+  Details :
+  - Added "Google Maps ↗" and "Street View ↗" buttons that open the clicked
+    location in a new browser window/tab.
+  - Available when clicking any point on the map (popup & Clicked Point
+    Inspector), clicking a waypoint on a track/route (popup & inspector), or
+    clicking a track segment.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  The print option only prits the left part of the displayed map. I want to
+  print the whole map window.
+
+Prompt 2:
+  That is no longer printing the underlying map. The background is blue. I can
+  see the route / track.
+[17:23 UTC] Fix Map Printing to Preserve Underlying Map Tiles  (commit fabf886)
+  Files   : app.js, styles.css
+  Details :
+  - Fixed an issue where printing showed a blue background with only the route
+    line (caused by resizing/refitting Leaflet right before print, which
+    discarded loaded map tiles).
+  - Kept the loaded on-screen tiles and zoom level intact during print,
+    temporarily detached Leaflet's window resize handler while printing, and
+    scaled the full map window cleanly to fit both landscape and portrait pages.
+  - Routed Ctrl+P / Cmd+P through the print map handler and auto-closed GPX
+    View if open when printing.
+
+
+================================================================================
+20 Nov 2026
+================================================================================
+
+Prompt 1:
+  When I am in track / route edit mode, I see a round text text box with the
+  text "Editing Cycle on the Moss: Drag points, click line to insert, or click
+  waypoint". Simplify this to "Editing Cycle on the Moss". "Cycling on the Moss"
+  being the currently loaded track / route. Remove the help text to make this
+  shorter.
+
+Prompt 2:
+  When I click on the hamburger button on a mobile device, the left panel slides
+  out. I have to click the hamburger panel again to make it slide back. I would
+  like to be able to swipe left with my finger to make it slide back as well as
+  clicking the hamburger icon.
+[12:43 UTC] Simplify Edit Mode Banner & Swipe-Left to Close Mobile Sidebar  (commit edf1f55)
+  Files   : app.js
+  Details :
+  - Shortened the floating edit-mode banner text from
+    "Editing <Track>: Drag points, click line to insert, or click waypoint"
+    to simply "Editing <Track>".
+  - Added a touch swipe-left gesture on the mobile slide-out sidebar so it can
+    be closed by swiping left as well as tapping the hamburger button.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  Change the button for "<> GPX view" to just show "<>". This will make the bar
+  more mobile friendly.
+[12:26 UTC] Compact <> Icon Button for GPX View  (commit 63be439)
+  Files   : index.html
+  Details :
+  - Changed the "<> GPX View" toolbar button to a compact icon-only "<>"
+    button (switching to a map icon when in GPX view mode) to save space on
+    mobile and smaller screens.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  Will you add an undo option.
+[12:09 UTC] Multi-Step Undo Option  (commit ab8da69)
+  Files   : index.html, app.js
+  Details :
+  - Added a compact Undo icon button in the top toolbar plus Ctrl+Z / Cmd+Z
+    keyboard shortcut support (up to 50 undo steps).
+  - Reverses starting a new track, loading a GPX file, adding/inserting/moving/
+    deleting waypoints, splitting a track, renaming/deleting a track, and
+    applying GPX XML edits.
+  - Dynamically updates the Undo tooltip with the last action name.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  You offer the option when I click on a track / route to split the route at
+  that point. I want the same option when I clilck on a waypoint. Currently when
+  I click on a waypoint I have the option to delete it. Add an option to split
+  the route there. This will duplicate the waypoint with one route ending at
+  that point and another route starting at that point.
+[11:24 UTC] Split Track at Any Intermediate Waypoint  (commit 03cbc56)
+  Files   : app.js
+  Details :
+  - Added a "Split Track Here (WPnnnn)" button to the popup when clicking any
+    intermediate waypoint on a track/route.
+  - Duplicates the clicked waypoint so Part 1 ends at that point and Part 2
+    starts at that point, renumbering waypoints in both parts.
+
+
+================================================================================
+19 Nov 2026
+================================================================================
+
+Prompt:
+  When I click on a waypoint I want to see how far it is from start and from the
+  end of the track. Add the information under Elevation.
+[15:41 UTC] Waypoint Distance From Start & From End of Track  (commit ccb7efd)
+  Files   : app.js
+  Details :
+  - Added "From Start" and "From End" cumulative track distances (in miles and
+    kilometres) directly under Elevation in both the waypoint map popup and the
+    Clicked Point Inspector.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  The app is getting too wide for smaller screens.
+  1. Remove the New Track button. This can be achieved by clicking on a blank
+     part of the map.
+  2. Replace the dark mode, Load GPX, save GPX and print map buttons with
+     suitable small icons such as you find in applications like Microsoft Word.
+  3. The GPX view window should fill the whole map screen rather than splitting
+     the map window.
+  4. Move the GPX view button to the left and when in GPX view mode change the
+     caption to Map view.
+[13:42 UTC] Compact Toolbar Icons, Remove New Track Button & Full-Screen GPX View  (commit 0bd2d04)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Removed the "New Track" toolbar button (tracks can be started by clicking a
+    blank point on the map and choosing "Start New Track Here").
+  - Replaced Load GPX, Save GPX, Print Map, and Dark/Light Mode buttons with
+    compact application-style icon buttons (folder, floppy disk, printer,
+    moon/sun) with tooltips to fit smaller screens.
+  - Changed the GPX View panel to fill the entire map screen area rather than
+    splitting the map window.
+  - Moved the GPX View toggle button to the left of the toolbar actions and
+    switched its state/icon between GPX View and Map View.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  Add a GPX view that allows the viewer to see and edit the GPX XML for the
+  currently selected track / route on the map. This should reflect any changes
+  made on the map. Include a Copy XML to Clipboard option.
+
+Prompt 2:
+  When saving a gpx file. Do not include any metadata.
+[09:17 UTC] Live GPX XML Viewer/Editor & Remove GPX Metadata  (commit 6626365)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Added a toggleable GPX View allowing viewing and editing the live GPX XML
+    for the currently selected track/route.
+  - Automatically updates the XML whenever changes are made on the map, lets
+    edits be validated and applied back to the map (Apply to Map / Ctrl+Enter),
+    and includes a "Copy XML to Clipboard" button.
+  - Removed the <metadata> block when generating/saving GPX files.
+
+
+================================================================================
+18 Nov 2026
+================================================================================
+
+Prompt:
+  Is there a way to add drag and drop functionality for loading a gpx file.
+[17:20 UTC] Drag-and-Drop GPX File Loading  (commit c3248e3)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Added full-window drag-and-drop support so one or more .gpx files can be
+    dragged from the filesystem and dropped anywhere on the app to load them.
+  - Added a visual drop-zone overlay and updated the empty Tracks panel hint.
+
+
+================================================================================
+13 Nov 2026
+================================================================================
+
+Prompt 1:
+  I want to print the main map window including any tracks on the map.
+
+Prompt 2:
+  It only prints a small portion of the map window. Approxmately the left one
+  third in my test.
+[12:12 UTC] Print Main Map Window  (commit dbe23c3)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Added a Print Map toolbar button and @media print stylesheet to print the
+    main map window including visible tracks, waypoint markers, and map scale
+    while hiding sidebar and toolbar UI chrome.
+
+
+================================================================================
+10 Nov 2026
+================================================================================
+
+Prompt:
+  When I click on the elevation profile graph, I would like the closest waypoint
+  to that position to become the selected waypoint. Any waypoint currently
+  selected and shown in the clicked point inspector should be cleared and
+  replaced with the waypoint that corresponds to the point clicked on the
+  profile graph. The waypoint on the track on the map should behave as though I
+  had clicked on it.
+
+  If I click on a waypoint on the track, as well as displaying the standard pop
+  out for that waypoint I want an indication on the elevation profile graph that
+  shows where the waypoint is in relation to that graph.
+[16:10 UTC] Two-Way Sync Between Elevation Profile Graph, Map & Point Inspector  (commit bf9dc1a)
+  Files   : app.js, styles.css
+  Details :
+  - Clicking anywhere on the Elevation Profile graph selects the closest
+    waypoint on the active track, replaces the Clicked Point Inspector with
+    that waypoint's details, highlights it on the map, and opens its popup.
+  - Clicking a waypoint on the track highlights its position on the Elevation
+    Profile graph with a dashed amber vertical guide line, marker dot, and
+    header readout (e.g. WP0042 • 34.8 m).
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  In the left Active track telemetary panel the Min and Max elevation data
+  always wraps to two lines after Max:. Will you split them on to two lines so
+  that they are clearly separated with Min: above Max:. Remove the pipe symbol.
+[15:28 UTC] Split Min and Max Elevation onto Separate Lines  (commit a2b3940)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Formatted Min and Max elevation in Active Track Telemetry onto two separate
+    lines (Min above Max) and removed the pipe ("|") separator.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  Is there a limitation on the elevation data? I notice that you take elevation
+  data from api.open-meteo.com. I have just loaded a gpx file which contains no
+  elevation data. When I click on any waypoint below number 640, I get
+  elevation data. If I click on 641 and above I get the message Fetching and no
+  elevation data is displayed. This is also reflected in the elveation profile
+  graph.
+
+  I loaded another gpx of similar size but with elevation data included in the
+  gpx file and all waypoints display elevation data including those greater than
+  640. If I insert another waypoint above 640, this also displays elevation
+  data.
+
+  My assumption is that the api is failing after 640 fetches if you load a gpx
+  with more than 640 waypoints. If you load a gpx which already has elevation
+  data then any additional waypoints will not be a problem because you have
+  loaded the elevation data directly from the gpx and have not had to call the
+  api.
+
+Prompt 2:
+  I would like the app to immediately display all the waypoints as these can be
+  read directly from the gpx file. Include elevation data if included in the gpx
+  file.
+
+  If the gpx file does not include elevation data then the app should start
+  loading elevation data in batches that do not cause an overload on the api.
+  Prioritise reliabilty over speed so avoid testing the api limits.
+
+  The elevation profile panel should display a progress message which is updated
+  every time you call the api and includes some indication of progress.
+
+  if I click on a waypoint that does not yet have an elevation keep the Fetching
+  message.
+
+  Any issue with fetching elevation data such not being able to get an
+  elevation value for each waypoint then display an error message in the
+  elevation panel.
+
+Prompt 3:
+  Is there any other way to get elevation data as this method does not seem to
+  work for large files. I get the message:
+
+  Elevation error: Could not retrieve elevation data for 150 of 907 waypoints.
+
+Prompt 4:
+  Please switch. This sounds like an excellent solution.j
+[15:03 UTC] Switch Elevation Engine to AWS Terrarium DEM Tiles  (commit ac2a5de)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Replaced Open-Meteo batch elevation lookups (which hit API limits on large
+    GPX files >640 waypoints) with AWS Open Data Terrarium DEM terrain tiles
+    decoded locally in the browser, with an Open-Meteo single-point fallback.
+  - Waypoints from GPX files display immediately with any embedded <ele> data;
+    missing elevations load in background tile batches with live progress and
+    error messages inside the Elevation Profile panel.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  Make the following changes:
+  1. Active track telemetary - show total distance as miles with km underneath
+  2. When a track is loaded - show total distance in miles.
+  For both I want elevation to remain in metres.
+[13:51 UTC] Display Total Distance in Miles  (commit 763b8b4)
+  Files   : index.html, app.js
+  Details :
+  - Updated Active Track Telemetry to display total distance in miles (mi) as
+    the primary figure with kilometres (km) beneath it, and updated the Tracks
+    sidebar list to show distance in miles while keeping elevation in metres.
+
+
+================================================================================
+9 Nov 2026
+================================================================================
+
+Prompt:
+  I have just added a gpx file that I created with this app. It is called
+  Cycle_on_the_Moss.gpx. I would like this open when the user selects Load Demo
+  Track.
+[17:14 UTC] Cycle on the Moss Demo Track  (commit b9fdd04)
+  Files   : Cycle_on_the_Moss.gpx, app.js
+  Details :
+  - Updated "Load Demo Track" to load Cycle_on_the_Moss.gpx ("Cycle on the
+    Moss") with a built-in fallback for local file:// usage.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  I need to rebrand this website as memory map is the name of an existing piece
+  of software. I thought something like gpx_builder would be a good name as it
+  describes what this app does. What do you think? What do I need to do change
+  the name throughout the app.
+
+Prompt 2:
+  Please go ahead and make the changes.
+[16:34 UTC] Rebrand Application to GPX Builder  (commit fee2122)
+  Files   : index.html, app.js, README.md, sample-catbells-loop.gpx
+  Details :
+  - Rebranded the application title, UI labels, and GPX creator tag to
+    "GPX Builder".
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  I am thinking about removing the OSM layers & overlays panel on the left
+  because this duplicates functionality that can be accessed directly on the
+  map. This would allow more space for information in the left panel. Can you
+  think of any reason why this might be a bad idea?
+
+Prompt 2:
+  Please go ahead.
+[16:14 UTC] Remove Duplicate OSM Layers Panel from Sidebar  (commit 061510c)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Removed the redundant OSM Layers & Overlays section from the left sidebar,
+    relying on the map's built-in layer switcher control.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  I have just modified app.js, please push to github.
+[16:05 UTC] Update Default Map Center  (commit 156cb48)
+  Files   : app.js
+  Details :
+  - Changed the initial map centre coordinates from [54.455, -3.088] to
+    [53.477, -3.025].
+
+
+================================================================================
+8 Nov 2026
+================================================================================
+
+Prompt 1:
+  Make the following changes to the app.
+
+  1. There are currently four layers included from OSM. Add two additional
+     layers - cycle map and transport map.
+  2. When I am not in edit mode and I click on a track, offer the option to
+     split the track at that point. Create two tracks starting and ending at
+     that point. Currently it starts editing the track and offers the option to
+     insert a waypoint at that point. I want to keep that functionality but
+     offer the split option as well. If I split the track do not enter edit
+     mode. Only enter edit mode if I insert a waypoint.
+  3. When I am in edit mode and I click on a track automatically add a waypoint
+     at that point and allow me to position that waypoint by dragging it to a
+     new location. This will then be added to the track.
+  4. Waypoints should be named WPnnnn where nnnn is a number. So the first
+     waypoint will be named "WP0001", the second "WP0002" and so on.
+  5. In the left panel where it displays the tracks that have been loaded or
+     created,
+  5.1 provide a toggle to show and hide the track.
+  5.2 provide a toggle to show and hide all the waypoints. The line will always
+      be displayed unless I hae hidden the track.
+  5.3 provide an edit name option to allow me to edit the name of the track.
+
+Prompt 2:
+  Change 3 above automatically creates a new waypoint when I click anywhere on
+  the track while I am in edit mode. This is correct but I also want it to keep
+  that waypoint selected so that I can move it to a new position by dragging it.
+  When I click again, the waypoint will be dropped at that point and added to
+  the track.
+[15:59 UTC] Extra Map Layers, Track Splitting, Live Waypoint Insertion, WPnnnn Naming & Track Controls  (commit 30d810a)
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added two extra OSM map layers: Cycle Map and Transport Map.
+  - Clicking a track when not in edit mode now offers both "Insert Waypoint
+    Here" (entering edit mode) and "Split Track Here" (splitting into Part 1
+    and Part 2 without entering edit mode).
+  - Clicking a track while in edit mode automatically creates a new waypoint
+    attached to the cursor so it can be moved and clicked again to drop.
+  - Named all track waypoints sequentially as WPnnnn (WP0001, WP0002, ...).
+  - Added per-track sidebar controls: Show Track toggle, Show Waypoints toggle
+    (line remains visible unless track is hidden), and inline Rename option.
+
+
+================================================================================
+7 Nov 2026
+================================================================================
+
+Prompt:
+  When I create a track by clicking on the map and adding waypoints. If I click
+  on an existing waypoint, the app stops creating the track and switches to
+  waypoint selection mode by showing me information about the waypoint and
+  giving me the option to delete it. This should only be possible when I am not
+  creating a track. Will you disable waypoint selection when the user is
+  creating a track. If the user does click on an existing waypoint then create
+  a new waypoint at that position and add it to the track that is being created
+  or edited.
+[14:27 UTC] Disable Waypoint Selection While Creating a Track  (commit ba03592)
+  Files   : app.js
+  Details :
+  - Disabled waypoint selection/deletion popups while creating or extending a
+    track; clicking an existing waypoint instead adds a new waypoint at that
+    same position to the active track.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  I prefer light mode. How do I switch from dark mode.
+
+Prompt 2:
+  I would like you to add a toggle button.
+[14:08 UTC] Light / Dark Mode Toggle  (commit 99c698c)
+  Files   : index.html, styles.css, app.js, .gitignore, mem maps notes.txt
+  Details :
+  - Defaulted the app to Light Mode and added a Light/Dark Mode toggle button
+    with localStorage persistence.
+
+
+================================================================================
+6 Nov 2026
+================================================================================
+
+Prompt:
+  (Earlier session prior to this conversation — requested Copy buttons for
+  latitude/longitude values)
+[16:30 UTC] Copy Coordinates to Clipboard  (commit 3e7f87f)
+  Files   : index.html, styles.css, app.js
+  Details :
+  - Added Copy buttons next to latitude/longitude readouts in map popups, the
+    Clicked Point Inspector, and the live cursor coordinate bar.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  (See ORIGINAL REQUIREMENTS section at the bottom of this file)
+[15:56 - 16:04 UTC] Initial GPX Planner Web Application  (commits e544b82, 2233b9a)
+  Files   : index.html, styles.css, app.js, sample-catbells-loop.gpx, README.md
+  Details :
+  - Built the initial desktop & mobile web application implementing the
+    original requirements below (Leaflet + OSM layers, drag/zoom, Nominatim
+    place/POI search, point inspector with reverse geocoding & elevation,
+    creating/loading/editing/saving GPX tracks, live distance & elevation
+    telemetry, and elevation profile sparkline).
+
+
+================================================================================
+ORIGINAL REQUIREMENTS (6 Nov 2026)
+================================================================================
+I use a program called memory-maps on my Windows P.C. I want to create some of
+the functionality in a web based application that will run on my desktop and
+mobile browser. This is what I want to do.
+
+Load Open Street maps into a window with the following functionality:
+1. Display the OSM layers such as the cycle map layer. Layers can be switched
+   on or off.
 2. Drag and zoom the map as required.
 3. Search for places and points of interest.
-4. Click on any point and get information about that point including the latitude and logitude.
+4. Click on any point and get information about that point including the
+   latitude and longitude.
 
 I want to create GPX tracks that I can export to a navigation device.
 
 Creating a new GPX track:
 1. Click a button to create a new track.
 2. Click anywhere on the map to add a waypoint to that track.
-3. Each subsequent click will add that point to the track and display a semi transparent line between the two points.
+3. Each subsequent click will add that point to the track and display a
+   semi-transparent line between the two points.
 4. Display the total distance and elevation gain / loss as I build the track.
-5. Pressing escape on the keyboard will end the track creation.
+5. Pressing Escape on the keyboard will end the track creation.
 6. Clicking anywhere on the track will enter edit mode (see below).
 7. Click a button to save the track in the GPX format.
 
 Load an existing track:
 1. Click a button to load an existing GPX track from the filesystem.
 2. Display the track on the map.
-3. Display information about that GPX file such as distance and elevation gain / loss.
+3. Display information about that GPX file such as distance and elevation
+   gain / loss.
 4. Move the map view to show the whole track.
 
 Edit a track:
 1. Click on any track displayed to start editing.
 2. When the user clicks a waypoint they have the option to delete that waypoint.
-4. Click and drag a waypoint to move that waypoint to a new location.
-5. Click anywhere on the line between the waypoints gives the option to add a new waypoint in between two existing waypoints.
-6. Clicking on the last waypoint gives the option to add a waypoint after.
-7. Clicking on the first waypoint gives the option to add a waypoint before.
-8. Information such as distance and elevation gain / loss are updated automatically.
-9. Click on the save button gives the option to save with the same name or use a new name and save the file in the GPX format.
-
-=============================
-Changes (7 Nov 2026)
-=============================
-
------------------------------
-Change #1
------------------------------
-
-I prefer light mode. How do I switch from dark mode.
-I would like you to add a toggle button.
-
------------------------------
-Change #2
------------------------------
-When I create a track by clicking on the map and adding waypoints. If I click on an existing waypoint, the app stops creating the track and switches to waypoint selection mode by showing me information about the waypoint and giving me the option to  delete it. This should only be possible when I am not creating a track. Will you disable waypoint selection when the user is creating a track. If the user does click on an existing waypoint then create a new waypoint at that position and add it to the track that is being created or edited.
-
-=============================
-Changes (8 Nov 2026)
-=============================
-
------------------------------
-Change #1
------------------------------
-
-Make the following changes to the app.
-
-1. There are currently four layers included from OSM. Add two additional layers - cycle map and transport map.
-2. When I am not in edit mode and I click on a track, offer the option to split the track at that point. Create two tracks starting and ending at that point. Currently it starts editing the track and offers the option to insert a waypoint at that point. I want to keep that functionality but offer the split option as well. If I split the track do not enter edit mode. Only enter edit mode if I insert a waypoint.
-3. When I am in edit mode and I click on a track automatically add a waypoint at that point and allow me to position that waypoint by dragging it to a new location. This will then be added to the track.
-4. Waypoints should be named WPnnnn where nnnn is a number. So the first waypoint will be named "WP0001", the second "WP0002" and so on.
-5. In the left panel where it displays the tracks that have been loaded or created,
-5.1 provide a toggle to show and hide the track.
-5.2 provide a toggle to show and hide all the waypoints. The line will always be displayed unless I hae hidden the track.
-5.3 provide an edit name option to allow me to edit the name of the track.
-
------------------------------
-Change #2
------------------------------
-
-Change 3 above automatically creates a new waypoint when I click anywhere on the track while I am in edit mode. This is correct but I also want it to keep that waypoint selected so that I can move it to a new position by dragging it. When I click again, the waypoint will be dropped at that point and added to the track.
+3. Click and drag a waypoint to move that waypoint to a new location.
+4. Click anywhere on the line between the waypoints gives the option to add a
+   new waypoint in between two existing waypoints.
+5. Clicking on the last waypoint gives the option to add a waypoint after.
+6. Clicking on the first waypoint gives the option to add a waypoint before.
+7. Information such as distance and elevation gain / loss are updated
+   automatically.
+8. Click on the save button gives the option to save with the same name or use
+   a new name and save the file in the GPX format.

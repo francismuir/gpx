@@ -199,13 +199,23 @@
         <section class="panel-section">
           <div class="section-header">
             <h2>Tracks (<span id="track-count">0</span>)</h2>
-            <button id="btn-load-sample" class="link-btn" title="Load a sample GPX route">Load Demo Track</button>
           </div>
           <div id="track-list" class="track-list">
             <div class="empty-state">
               No tracks yet. Click any blank point on the map to start a new track, or click <strong>Load GPX</strong> /
               drag &amp; drop a <strong>.gpx</strong> file anywhere.
             </div>
+          </div>
+        </section>
+
+        <!-- Load Tracks from Repository gpx/ Folder -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Load tracks</h2>
+            <button id="btn-refresh-library" class="link-btn" type="button" title="Refresh available tracks from the gpx folder">Refresh</button>
+          </div>
+          <div id="gpx-library-list" class="gpx-library-list">
+            <p class="empty-state-sm">Checking gpx folder...</p>
           </div>
         </section>
 
