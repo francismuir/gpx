@@ -11,6 +11,12 @@
     <sym>Food</sym>
     <type>Food</type>
   </wpt>
+  <wpt lat="53.55746" lon="-3.05947">
+    <name>Waitrose Formby</name>
+    <desc>Waitrose supermarket, Formby</desc>
+    <sym>Convenience Store</sym>
+    <type>Resupply</type>
+  </wpt>
   <trk>
     <name>Cycle on the Moss</name>
     <trkseg>
