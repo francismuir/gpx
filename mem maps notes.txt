@@ -10,6 +10,171 @@ Order      : Newest changes first (automatically updated with each change)
 29 Nov 2026
 ================================================================================
 
+Prompt 1:
+  I can not see any option to change the radius of the search. The radius of the
+  search should default to 1.5km.
+Prompt 2:
+  I can not see any option to change the radius of the search.
+  The radius of the search should default to 1.5km.
+  I want the search to be automatic when the user selects one of the options in
+  the drop down. Remove the green Find button.
+[18:19 UTC] Fix Radius Dropdown Visibility, Default to 1.5 km, Auto-Search on Select
+  Files   : styles.css, app.js, mem maps notes.txt
+  Details :
+  - Fixed a CSS flex-width collision where .popup-btn { width: 100% } crushed
+    the Nearby Radius <select> to 0px; replaced the second row with an explicit
+    "Radius:" dropdown in the Nearby header row.
+  - Removed the green Find button and configured both dropdowns to search
+    automatically as soon as a category is picked (starting from a
+    "Select place type..." placeholder on each inspected point) or when the
+    radius changes while a category is active.
+  - Set the default search radius to 1.5 km (Metric) / 1 mi (Imperial).
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  I like your suggestion for supermarket, falling back to convenience.
+
+  Would you change the selection to a drop down with all the existing options
+  but adding:
+  shops (supermarket and convenience)
+  bakery
+  eat (restaurant / fast food)
+  Add camping explicitly rather than general accommodation.
+
+  Allow the user to choose how far away to look. Add a maximum if you think
+  this would impact performance but 1.5 km is too close for places like
+  supermarkets and camping. I often go out of my way for these.
+[18:13 UTC] Replace Nearby POI Buttons with Category & Radius Dropdowns + Shops, Bakery, Eat, Camping
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Replaced the 4-button Nearby POI grid with synchronized category and search
+    radius dropdowns + a Find button in both map popups and the Clicked Point
+    Inspector (with preferences persisted in localStorage).
+  - Added Shops ([shop=supermarket] with automatic [shop=convenience] fallback),
+    Bakery ([shop=bakery]), Eat ([amenity=restaurant] with automatic
+    [amenity=fast_food] fallback), and Camping ([tourism=camp_site]) alongside
+    Cafes, Pubs, Drinking Water, and Bike Shop / Repair.
+  - Added configurable radius presets synced to the active Metric/Imperial unit
+    system (Metric: 1.5 km to 25 km max; Imperial: 1 mi to 15 mi max; default
+    5 km / 3 mi) and automatically pans/fits the map if found POIs lie outside
+    the current viewport.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  1. Showing imperial and metric (e.g. kilometres and miles) is confusing. Show
+     either imperial or metric and include a toggle to allow either. Put that at
+     the top of the active track box. Default to metric.
+  2. When I hove over the elevation chart in the active track box, I would like
+     to see some sort of marker to show where the cursor is so that I can
+     identify where hills are going to be. This should be ephemeral so it should
+     disappear when I stop hovering over the elevation profile chart.
+  3. Move the clicked point inspector underneath the active track telemetry box.
+[17:58 UTC] Single Unit System (Metric Default + Toggle), Ephemeral Chart Hover Marker, Inspector Placement
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added a Metric / Imperial segmented unit toggle at the top of the Active
+    Track Telemetry card (defaulting to Metric and persisted in localStorage).
+  - Replaced all dual-unit distance, elevation, speed, distance marker, and
+    nearby-radius displays across Active Track Telemetry, Trip Totals, sidebar
+    track list, elevation profile readouts, waypoint/point inspectors, map
+    popups, map scale bar, and Save GPX summary with single-system formatting.
+  - Upgraded the ephemeral elevation profile map hover marker with a gradient-
+    colored pulsing halo, bright dot, and floating distance/elevation/grade pill
+    callout while hovering over the chart, disappearing immediately on mouse
+    leave.
+  - Moved the Clicked Point Inspector section directly underneath the Active
+    Track Telemetry section in the sidebar.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  Errors out with 'Could not reach Overpass API. Please try again.'
+[17:44 UTC] Switch Nearby Cycling POI Search to Fast OSM Nominatim with Overpass Fallback
+  Files   : styles.css, app.js, mem maps notes.txt
+  Details :
+  - Replaced public Overpass endpoints (which were returning HTTP 502 capacity
+    errors / timeouts) as the primary backend with fast bounded OSM Nominatim
+    tag queries (format=jsonv2&viewbox=...&bounded=1&extratags=1).
+  - Split Nearby quick-search into 4 single-query categories (Cafes, Pubs,
+    Water, Bike) arranged in a compact 2x2 grid in both map popups and the
+    Clicked Point Inspector, with a second Nominatim repair-station fallback
+    for Bike and automatic Overpass node fallback if Nominatim fails.
+  - Added short address lines and opening hours / website metadata from
+    Nominatim extratags in POI marker popups.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
+  Unfortunately, searching for Open Street Map POIs is too slow to be useful.
+  Perhaps we should be less ambitious. What would you suggest.
+Prompt 2:
+  Implement Option 1.
+[17:36 UTC] Replace Sidebar Overpass Search with Fast Single-Point "Find Nearby"
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Removed the sidebar "Cycling POIs (OSM)" multi-category corridor/view search
+    box (nwr queries and 55-point track corridor sampling) from index.html,
+    styles.css, and app.js.
+  - Added fast, single-point "Find nearby (1.5 km)" quick-search buttons
+    (Cafes, Water, Bike) directly inside the Clicked Point map popup and the
+    Clicked Point Inspector (including when inspecting track waypoints or
+    custom GPX <wpt> markers).
+  - Simplified Overpass queries to exact tag lookups on OSM nodes only within a
+    1.5 km radius of the selected point, paired with a 10-second AbortController
+    timeout per endpoint for rapid failover.
+  - Sorted returned POI markers by distance from the clicked point, added
+    distance readouts in POI popups with one-click "+ Add as GPX Waypoint",
+    and placed a "Clear POIs" action in the Clicked Point Inspector header.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  Implement:
+  1.2. Overpass API — Find Cycling POIs Along Your Route (No API key needed).
+  2.1 Add, Edit & Delete Custom GPX Waypoints (`<wpt>`)
+  2.2 Direct Share Links for Your `gpx/` Routes & Tours
+  2.3 Gradient Colouring, Climb Stats & Hover Sync on Elevation Profile
+  2.5 Multi-Day Trip Summary & Distance Markers
+  Leave the rest for. now.
+[17:25 UTC] Overpass Cycling POIs, Custom <wpt> Editor, Share Links, Gradient Profile & Trip Totals
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added Cycling POIs (OSM Overpass API) search along the active track corridor
+    (250m / 500m / 1 km) or current Map View across Cafés & Pubs, Water,
+    Bike/Repair, Toilets, Shops, Trains, and Stay/Camp, with one-click
+    "+ Add as GPX Waypoint".
+  - Added full custom GPX <wpt> creation, editing, dragging (in Edit Mode),
+    and deletion via a new Add/Edit Waypoint modal, Clicked Point Inspector,
+    and map popups with category-colored pin markers and Undo support.
+  - Added direct share-link copy buttons on every file and folder in Load tracks
+    with automatic ?load=<name> route/tour loading on startup.
+  - Upgraded the Elevation Profile with distance-proportional gradient colouring,
+    hover crosshair synced to a map tracking dot, max grade & biggest climb
+    stats, adjustable-speed ride time estimates, and a toggleable gradient
+    overlay line on the map.
+  - Added a Multi-Day Trip Totals bar (with Fit All) above the track list when
+    multiple visible tracks are loaded, plus toggleable distance markers
+    (1 mi, 5 mi, 5 km, 10 km) along the active track.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  I would like the one-click Mac sync
+[16:31 UTC] Add One-Click Mac GPX Sync Script
+  Files   : sync-gpx.command, .gitignore, mem maps notes.txt
+  Details :
+  - Added a double-clickable macOS Terminal script (sync-gpx.command) that
+    pulls any remote updates from GitHub (with --rebase --autostash), stages
+    and commits only changes inside gpx/, and pushes to origin/main.
+  - Added safety guards to abort if unrelated files outside gpx/ are already
+    staged, and pauses at completion so Terminal output remains readable.
+  - Added sync-gpx.command to .gitignore so the local Mac launcher stays
+    untracked and separate from the live site repository.
+
+--------------------------------------------------------------------------------
+
 Prompt:
   I have listed some changes that I would like to make to this app in the
   attached file 20261129 - changes.md.

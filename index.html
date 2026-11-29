@@ -155,6 +155,14 @@
           </div>
 
           <div id="active-track-meta" class="track-meta-box">
+            <div class="unit-toggle-bar">
+              <span class="unit-toggle-label">Units</span>
+              <div id="unit-toggle" class="unit-toggle" role="group" aria-label="Measurement units">
+                <button type="button" class="unit-toggle-btn active" data-unit="metric" aria-pressed="true">Metric</button>
+                <button type="button" class="unit-toggle-btn" data-unit="imperial" aria-pressed="false">Imperial</button>
+              </div>
+            </div>
+
             <div class="track-name-row">
               <span id="active-track-name" class="track-name-label">No track selected</span>
               <span id="active-track-pts" class="badge">0 pts</span>
@@ -165,9 +173,8 @@
                 <span class="stat-label">Total Distance</span>
                 <div class="stat-value-wrap">
                   <span id="stat-distance" class="stat-value">0.00</span>
-                  <span class="stat-unit">mi</span>
+                  <span id="stat-distance-unit" class="stat-unit">km</span>
                 </div>
-                <span id="stat-distance-mi" class="stat-sub">0.00 km</span>
               </div>
 
               <div class="stat-card">
@@ -176,10 +183,40 @@
                   <span id="stat-elev-gain" class="stat-value gain">+0</span>
                   <span class="stat-sep">/</span>
                   <span id="stat-elev-loss" class="stat-value loss">-0</span>
-                  <span class="stat-unit">m</span>
+                  <span id="stat-elev-unit" class="stat-unit">m</span>
                 </div>
                 <span id="stat-elev-range" class="stat-sub">Min: —<br />Max: —</span>
               </div>
+            </div>
+
+            <!-- Climb & Ride Time Summary -->
+            <div id="climb-time-strip" class="climb-time-strip hidden">
+              <div class="climb-time-row">
+                <span class="climb-time-item">Est. Ride: <strong id="stat-est-time">—</strong></span>
+                <label class="speed-input-wrap" title="Average cycling speed">
+                  <span>@</span>
+                  <input type="number" id="riding-speed-input" min="5" max="60" step="1" value="20" aria-label="Average cycling speed" />
+                  <span id="riding-speed-unit">km/h</span>
+                </label>
+              </div>
+              <div id="stat-climb-summary" class="climb-summary-text">Max grade: — &bull; Biggest climb: —</div>
+            </div>
+
+            <!-- Route Display Options -->
+            <div class="telemetry-options-row">
+              <label class="track-toggle-label" title="Color the active track line by slope gradient">
+                <input type="checkbox" id="toggle-gradient-line" />
+                <span>Gradient line</span>
+              </label>
+              <label class="telemetry-select-wrap" for="dist-markers-select" title="Show distance markers along the active track">
+                <span>Markers:</span>
+                <select id="dist-markers-select" class="compact-select" aria-label="Distance markers">
+                  <option value="off">Off</option>
+                  <option value="1km">1 km</option>
+                  <option value="5km">5 km</option>
+                  <option value="10km">10 km</option>
+                </select>
+              </label>
             </div>
 
             <!-- Elevation Mini Sparkline Profile -->
@@ -191,7 +228,29 @@
               <div id="elev-panel-progress" class="elev-panel-msg elev-panel-progress hidden" role="status" aria-live="polite"></div>
               <div id="elev-panel-error" class="elev-panel-msg elev-panel-error hidden" role="alert"></div>
               <canvas id="elevation-canvas" width="300" height="75"></canvas>
+              <div id="elev-gradient-legend" class="elev-gradient-legend" title="Slope gradient legend">
+                <span><i class="grad-swatch" style="background:#38bdf8"></i>Down</span>
+                <span><i class="grad-swatch" style="background:#10b981"></i>&lt;3%</span>
+                <span><i class="grad-swatch" style="background:#f59e0b"></i>3–6%</span>
+                <span><i class="grad-swatch" style="background:#f97316"></i>6–9%</span>
+                <span><i class="grad-swatch" style="background:#ef4444"></i>9%+</span>
+              </div>
             </div>
+          </div>
+        </section>
+
+        <!-- Selected Point Inspection Card -->
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Clicked Point Inspector</h2>
+            <div class="section-header-actions">
+              <button id="btn-clear-overpass" class="link-btn hidden" type="button" title="Clear OSM POI markers from map">Clear POIs</button>
+              <button id="btn-clear-inspector" class="link-btn hidden" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="point-inspector" class="inspector-box">
+            <p class="empty-state-sm">Click any point on the map (when not drawing) to inspect its coordinates,
+              elevation, address, or find nearby shops, food, water, bike shops, and camping.</p>
           </div>
         </section>
 
@@ -199,6 +258,13 @@
         <section class="panel-section">
           <div class="section-header">
             <h2>Tracks (<span id="track-count">0</span>)</h2>
+          </div>
+          <div id="trip-summary-bar" class="trip-summary-bar hidden">
+            <div class="trip-summary-header">
+              <strong id="trip-summary-title">Trip Totals (0 visible)</strong>
+              <button id="btn-fit-all-tracks" class="link-btn" type="button" title="Fit map to all visible tracks">Fit All</button>
+            </div>
+            <div id="trip-summary-stats" class="trip-summary-stats"></div>
           </div>
           <div id="track-list" class="track-list">
             <div class="empty-state">
@@ -216,18 +282,6 @@
           </div>
           <div id="gpx-library-list" class="gpx-library-list">
             <p class="empty-state-sm">Checking gpx folder...</p>
-          </div>
-        </section>
-
-        <!-- Selected Point Inspection Card -->
-        <section class="panel-section">
-          <div class="section-header">
-            <h2>Clicked Point Inspector</h2>
-            <button id="btn-clear-inspector" class="link-btn hidden">Clear</button>
-          </div>
-          <div id="point-inspector" class="inspector-box">
-            <p class="empty-state-sm">Click any point on the map (when not drawing) to inspect its coordinates,
-              elevation, and address.</p>
           </div>
         </section>
 
@@ -357,6 +411,53 @@
         <div class="modal-footer">
           <button id="save-modal-cancel" class="btn btn-secondary">Cancel</button>
           <button id="save-modal-confirm" class="btn btn-accent">Download .GPX File</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit GPX Waypoint (<wpt>) Modal Dialog -->
+    <div id="wpt-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+      aria-labelledby="wpt-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="wpt-modal-title">Add GPX Waypoint</h3>
+          <button id="wpt-modal-close" class="icon-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="wpt-coords-preview" class="save-summary-strip">Lat, Lon</div>
+
+          <div class="form-group">
+            <label for="wpt-name-input">Waypoint Name</label>
+            <input type="text" id="wpt-name-input" class="text-input" placeholder="e.g. Mecycle café" />
+          </div>
+
+          <div class="form-group">
+            <label for="wpt-type-select">Category / Type</label>
+            <select id="wpt-type-select" class="text-input">
+              <option value="Food">Food</option>
+              <option value="Water">Water</option>
+              <option value="Bike">Bike</option>
+              <option value="Lodging">Lodging</option>
+              <option value="Transport">Transport</option>
+              <option value="Viewpoint">Viewpoint</option>
+              <option value="Toilet">Toilet</option>
+              <option value="Waypoint" selected>Waypoint</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="wpt-desc-input">Description / Note</label>
+            <input type="text" id="wpt-desc-input" class="text-input" placeholder="Optional note or description" />
+          </div>
+
+          <div id="wpt-track-group" class="form-group">
+            <label for="wpt-track-select">Attach to Track</label>
+            <select id="wpt-track-select" class="text-input"></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="wpt-modal-cancel" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="wpt-modal-confirm" class="btn btn-primary" type="button">Save Waypoint</button>
         </div>
       </div>
     </div>

@@ -30,7 +30,22 @@
     searchMarker: null,
     previewLine: null, // Rubber-band line while creating/extending
     suppressNextMapClick: false,
-    undoStack: []
+    undoStack: [],
+    showGradientLine: false,
+    distMarkerMode: 'off',
+    unitSystem: 'metric', // 'metric' | 'imperial'
+    ridingSpeedKmh: 20,
+    scaleControl: null,
+    hoveredElevIndex: null,
+    elevHoverMarker: null,
+    gradientLineLayer: null,
+    distanceMarkerLayer: null,
+    overpassPoiLayer: null,
+    overpassPois: [],
+    nearbyPoiCategory: '',
+    nearbyPoiRadiusIdx: 0,
+    wptModalContext: null,
+    initialShareLoadHandled: false
   };
 
   // ==================== MAP INITIALIZATION & LAYERS ====================
@@ -43,7 +58,7 @@
   });
 
   L.control.zoom({ position: 'topright' }).addTo(map);
-  L.control.scale({ imperial: true, metric: true, position: 'bottomright' }).addTo(map);
+  updateMapScaleControl();
 
   // Base Layers
   const baseLayers = {
@@ -82,6 +97,11 @@
 
   // Start with standard OSM layer
   baseLayers.osm.addTo(map);
+
+  // Overlay layer groups for gradient route, distance markers, and Overpass POIs
+  state.gradientLineLayer = L.layerGroup().addTo(map);
+  state.distanceMarkerLayer = L.layerGroup().addTo(map);
+  state.overpassPoiLayer = L.layerGroup().addTo(map);
 
   // Switchable Overlays
   const overlayLayers = {
@@ -177,6 +197,22 @@
     themeToggleLabel: document.getElementById('theme-toggle-label'),
     gpxLibraryList: document.getElementById('gpx-library-list'),
     btnRefreshLibrary: document.getElementById('btn-refresh-library'),
+    btnClearOverpass: document.getElementById('btn-clear-overpass'),
+    unitToggle: document.getElementById('unit-toggle'),
+    statDistanceUnit: document.getElementById('stat-distance-unit'),
+    statElevUnit: document.getElementById('stat-elev-unit'),
+    ridingSpeedUnit: document.getElementById('riding-speed-unit'),
+    tripSummaryBar: document.getElementById('trip-summary-bar'),
+    tripSummaryTitle: document.getElementById('trip-summary-title'),
+    tripSummaryStats: document.getElementById('trip-summary-stats'),
+    btnFitAllTracks: document.getElementById('btn-fit-all-tracks'),
+    climbTimeStrip: document.getElementById('climb-time-strip'),
+    statEstTime: document.getElementById('stat-est-time'),
+    ridingSpeedInput: document.getElementById('riding-speed-input'),
+    statClimbSummary: document.getElementById('stat-climb-summary'),
+    toggleGradientLine: document.getElementById('toggle-gradient-line'),
+    distMarkersSelect: document.getElementById('dist-markers-select'),
+    elevGradientLegend: document.getElementById('elev-gradient-legend'),
     modeBanner: document.getElementById('mode-banner'),
     modeTitle: document.getElementById('mode-title'),
     modeDesc: document.getElementById('mode-description'),
@@ -189,7 +225,6 @@
     activeTrackName: document.getElementById('active-track-name'),
     activeTrackPts: document.getElementById('active-track-pts'),
     statDistance: document.getElementById('stat-distance'),
-    statDistanceMi: document.getElementById('stat-distance-mi'),
     statElevGain: document.getElementById('stat-elev-gain'),
     statElevLoss: document.getElementById('stat-elev-loss'),
     statElevRange: document.getElementById('stat-elev-range'),
@@ -215,7 +250,19 @@
     saveTrackNameInput: document.getElementById('save-track-name-input'),
     saveSummaryPts: document.getElementById('save-summary-pts'),
     saveSummaryDist: document.getElementById('save-summary-dist'),
-    saveSummaryElev: document.getElementById('save-summary-elev')
+    saveSummaryElev: document.getElementById('save-summary-elev'),
+    // Add / Edit GPX Waypoint Modal
+    wptModal: document.getElementById('wpt-modal'),
+    wptModalTitle: document.getElementById('wpt-modal-title'),
+    wptModalClose: document.getElementById('wpt-modal-close'),
+    wptCoordsPreview: document.getElementById('wpt-coords-preview'),
+    wptNameInput: document.getElementById('wpt-name-input'),
+    wptTypeSelect: document.getElementById('wpt-type-select'),
+    wptDescInput: document.getElementById('wpt-desc-input'),
+    wptTrackGroup: document.getElementById('wpt-track-group'),
+    wptTrackSelect: document.getElementById('wpt-track-select'),
+    wptModalCancel: document.getElementById('wpt-modal-cancel'),
+    wptModalConfirm: document.getElementById('wpt-modal-confirm')
   };
 
   // Mobile Sidebar Toggle & Swipe-Left to Close
@@ -413,6 +460,99 @@
     return bestIdx;
   }
 
+  // ==================== UNIT SYSTEM & DISTANCE HELPERS ====================
+  function isImperial() {
+    return state.unitSystem === 'imperial';
+  }
+
+  function getDistanceUnit() {
+    return isImperial() ? 'mi' : 'km';
+  }
+
+  function getElevationUnit() {
+    return isImperial() ? 'ft' : 'm';
+  }
+
+  function getSpeedUnit() {
+    return isImperial() ? 'mph' : 'km/h';
+  }
+
+  function formatDistanceValue(meters, decimals = 2) {
+    const val = (Number(meters) || 0) / (isImperial() ? 1609.344 : 1000);
+    return val.toFixed(decimals);
+  }
+
+  function formatDistance(meters, decimals = 2) {
+    return `${formatDistanceValue(meters, decimals)} ${getDistanceUnit()}`;
+  }
+
+  function formatShortDistance(meters) {
+    const m = Number(meters) || 0;
+    if (isImperial()) {
+      return m < 160.9344 ? `${Math.round(m * 3.28084)} ft` : `${(m / 1609.344).toFixed(2)} mi`;
+    }
+    return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(2)} km`;
+  }
+
+  function formatElevationValue(meters) {
+    return Math.round(isImperial() ? meters * 3.28084 : meters);
+  }
+
+  function formatElevation(meters, { signed = false } = {}) {
+    if (meters === null || meters === undefined || isNaN(meters)) return 'N/A';
+    const val = formatElevationValue(meters);
+    const prefix = signed && val >= 0 ? '+' : '';
+    return `${prefix}${val} ${getElevationUnit()}`;
+  }
+
+  const NEARBY_RADIUS_PRESETS = {
+    metric: [
+      { meters: 1500, label: '1.5 km', optionLabel: '1.5 km' },
+      { meters: 3000, label: '3 km', optionLabel: '3 km' },
+      { meters: 5000, label: '5 km', optionLabel: '5 km' },
+      { meters: 10000, label: '10 km', optionLabel: '10 km' },
+      { meters: 20000, label: '20 km', optionLabel: '20 km' },
+      { meters: 25000, label: '25 km', optionLabel: '25 km (max)' }
+    ],
+    imperial: [
+      { meters: 1609, label: '1 mi', optionLabel: '1 mi' },
+      { meters: 3219, label: '2 mi', optionLabel: '2 mi' },
+      { meters: 4828, label: '3 mi', optionLabel: '3 mi' },
+      { meters: 8047, label: '5 mi', optionLabel: '5 mi' },
+      { meters: 16093, label: '10 mi', optionLabel: '10 mi' },
+      { meters: 24140, label: '15 mi', optionLabel: '15 mi (max)' }
+    ]
+  };
+
+  function getNearbyRadiusPresets() {
+    return isImperial() ? NEARBY_RADIUS_PRESETS.imperial : NEARBY_RADIUS_PRESETS.metric;
+  }
+
+  function getActiveNearbyRadiusPreset() {
+    const presets = getNearbyRadiusPresets();
+    const idx = Math.max(0, Math.min(presets.length - 1, parseInt(state.nearbyPoiRadiusIdx, 10) || 0));
+    return presets[idx] || presets[0];
+  }
+
+  function getNearbySearchRadiusMeters() {
+    return getActiveNearbyRadiusPreset().meters;
+  }
+
+  function getNearbySearchRadiusLabel() {
+    return getActiveNearbyRadiusPreset().label;
+  }
+
+  function updateMapScaleControl() {
+    if (state.scaleControl) {
+      map.removeControl(state.scaleControl);
+    }
+    state.scaleControl = L.control.scale({
+      metric: !isImperial(),
+      imperial: isImperial(),
+      position: 'bottomright'
+    }).addTo(map);
+  }
+
   /**
    * Computes total distance (meters), elevation gain (m), elevation loss (m), min/max elevation
    */
@@ -482,16 +622,11 @@
       }
     }
 
-    const fromStartMiles = fromStartMeters / 1609.344;
-    const fromStartKm = fromStartMeters / 1000;
-    const fromEndMiles = fromEndMeters / 1609.344;
-    const fromEndKm = fromEndMeters / 1000;
-
     return {
       fromStartMeters,
       fromEndMeters,
-      fromStartText: `${fromStartMiles.toFixed(2)} mi (${fromStartKm.toFixed(2)} km)`,
-      fromEndText: `${fromEndMiles.toFixed(2)} mi (${fromEndKm.toFixed(2)} km)`
+      fromStartText: formatDistance(fromStartMeters, 2),
+      fromEndText: formatDistance(fromEndMeters, 2)
     };
   }
 
@@ -586,7 +721,8 @@
       const idx = parseInt(popupElevEl.dataset.wpIndex, 10);
       const wp = track.waypoints[idx];
       if (wp && typeof wp.ele === 'number' && !isNaN(wp.ele)) {
-        popupElevEl.textContent = `Elevation: ${wp.ele} m`;
+        popupElevEl.dataset.elevM = String(wp.ele);
+        popupElevEl.textContent = `Elevation: ${formatElevation(wp.ele)}`;
       }
     }
     const inspElevEl = document.getElementById('insp-elev');
@@ -594,7 +730,8 @@
       const idx = parseInt(inspElevEl.dataset.wpIndex, 10);
       const wp = track.waypoints[idx];
       if (wp && typeof wp.ele === 'number' && !isNaN(wp.ele)) {
-        inspElevEl.textContent = `${wp.ele} m (${Math.round(wp.ele * 3.28084)} ft)`;
+        inspElevEl.dataset.elevM = String(wp.ele);
+        inspElevEl.textContent = formatElevation(wp.ele);
       }
     }
   }
@@ -958,11 +1095,24 @@
     }, 0);
   }
 
-  function createPoiMarkerIcon(isSelected = false) {
+  function getPoiPinColor(poi) {
+    const raw = `${(poi && poi.type) || ''} ${(poi && poi.sym) || ''}`.toLowerCase();
+    if (/water|drinking|fountain|tap/.test(raw)) return '#0ea5e9';
+    if (/bike|bicycle|cycle|repair/.test(raw)) return '#10b981';
+    if (/lodg|hotel|camp|hostel|guest/.test(raw)) return '#8b5cf6';
+    if (/transport|train|station|rail|ferry|bus/.test(raw)) return '#475569';
+    if (/view|summit|peak|scenic|camera/.test(raw)) return '#e11d48';
+    if (/toilet|wc|restroom/.test(raw)) return '#14b8a6';
+    if (/food|cafe|café|pub|bakery|restaurant|shop|supermarket/.test(raw)) return '#f59e0b';
+    return '#f59e0b';
+  }
+
+  function createPoiMarkerIcon(isSelected = false, poi = null) {
+    const fillColor = getPoiPinColor(poi);
     return L.divIcon({
       className: `gpx-wpt-marker${isSelected ? ' selected' : ''}`,
       html: `<svg class="gpx-wpt-pin-svg" width="24" height="32" viewBox="0 0 24 32" aria-hidden="true">
-        <path d="M12 1.5C6.201 1.5 1.5 6.201 1.5 12c0 7.875 10.5 18.2 10.5 18.2S22.5 19.875 22.5 12C22.5 6.201 17.799 1.5 12 1.5z" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+        <path d="M12 1.5C6.201 1.5 1.5 6.201 1.5 12c0 7.875 10.5 18.2 10.5 18.2S22.5 19.875 22.5 12C22.5 6.201 17.799 1.5 12 1.5z" fill="${fillColor}" stroke="#ffffff" stroke-width="2" />
         <circle cx="12" cy="11.5" r="4" fill="#ffffff" />
       </svg>`,
       iconSize: [24, 32],
@@ -1045,8 +1195,10 @@
         state.selectedPoi.trackId === track.id &&
         state.selectedPoi.index === poiIdx
       );
+      const isPoiDraggable = isActive && state.mode === 'editing';
       const poiMarker = L.marker([poi.lat, poi.lng], {
-        icon: createPoiMarkerIcon(isSelectedPoi),
+        icon: createPoiMarkerIcon(isSelectedPoi, poi),
+        draggable: isPoiDraggable,
         zIndexOffset: 500,
         title: poi.name || `Waypoint ${poiIdx + 1}`
       }).addTo(map);
@@ -1077,6 +1229,25 @@
         }
 
         inspectGpxWaypoint(track, poiIdx, poiMarker);
+      });
+
+      poiMarker.on('dragstart', () => {
+        pushUndoState('move GPX waypoint');
+      });
+
+      poiMarker.on('dragend', (e) => {
+        const newPos = e.target.getLatLng();
+        poi.lat = newPos.lat;
+        poi.lng = newPos.lng;
+        renderTrackOnMap(track);
+        updateTrackStatsAndUI(track.id, false);
+        if (
+          state.selectedPoi &&
+          state.selectedPoi.trackId === track.id &&
+          state.selectedPoi.index === poiIdx
+        ) {
+          inspectGpxWaypoint(track, poiIdx);
+        }
       });
 
       track.poiMarkers.push(poiMarker);
@@ -1538,7 +1709,8 @@
     else if (isFirst) badgeRole = 'Start Waypoint (First)';
     else if (isLast) badgeRole = 'End Waypoint (Last)';
 
-    const elevStr = typeof wp.ele === 'number' && !isNaN(wp.ele) ? `${wp.ele} m` : 'Fetching...';
+    const elevStr = typeof wp.ele === 'number' && !isNaN(wp.ele) ? formatElevation(wp.ele) : 'Fetching...';
+    const elevAttr = typeof wp.ele === 'number' && !isNaN(wp.ele) ? String(wp.ele) : '';
     const formattedCoords = formatLatLon5(wp.lat, wp.lng);
     const distInfo = computeWaypointTrackDistances(track.waypoints, index);
 
@@ -1552,9 +1724,9 @@
           <span>${formattedCoords}</span>
           <button type="button" class="copy-coords-btn" data-lat="${wp.lat}" data-lng="${wp.lng}" title="Copy coordinates">Copy</button>
         </div>
-        <div id="active-wp-popup-elev" data-track-id="${track.id}" data-wp-index="${index}" style="margin-top:3px;">Elevation: ${elevStr}</div>
-        <div style="margin-top:3px;">From Start: ${distInfo.fromStartText}</div>
-        <div style="margin-top:2px;">From End: ${distInfo.fromEndText}</div>
+        <div id="active-wp-popup-elev" data-track-id="${track.id}" data-wp-index="${index}" data-elev-m="${elevAttr}" style="margin-top:3px;">Elevation: ${elevStr}</div>
+        <div id="active-wp-popup-from-start" data-dist-m="${distInfo.fromStartMeters}" style="margin-top:3px;">From Start: ${distInfo.fromStartText}</div>
+        <div id="active-wp-popup-from-end" data-dist-m="${distInfo.fromEndMeters}" style="margin-top:2px;">From End: ${distInfo.fromEndText}</div>
       </div>
       <div class="popup-detail">
         ${badgeRole} &bull; <em>Drag marker to move</em>
@@ -1920,6 +2092,10 @@
     }
 
     if (e.key === 'Escape') {
+      if (el.wptModal && !el.wptModal.classList.contains('hidden')) {
+        closeWaypointModal();
+        return;
+      }
       if (!el.saveModal.classList.contains('hidden')) {
         closeSaveModal();
         return;
@@ -1959,7 +2135,7 @@
     state.selectedPoi = null;
 
     el.btnClearInspector.classList.add('hidden');
-    el.pointInspector.innerHTML = `<p class="empty-state-sm">Click any point on the map (when not drawing) to inspect its coordinates, elevation, and address.</p>`;
+    el.pointInspector.innerHTML = `<p class="empty-state-sm">Click any point on the map (when not drawing) to inspect its coordinates, elevation, address, or find nearby shops, food, water, bike shops, and camping.</p>`;
 
     if (hadSelectedWp || hadSelectedPoi) {
       map.closePopup();
@@ -2031,6 +2207,7 @@
     if (!track || !track.waypoints[index]) return;
 
     const reqId = ++state.inspectorRequestId;
+    state.nearbyPoiCategory = '';
 
     if (state.inspectorMarker) {
       map.removeLayer(state.inspectorMarker);
@@ -2052,9 +2229,8 @@
     const total = track.waypoints.length;
     const formattedCoords = formatLatLon5(wp.lat, wp.lng);
     const hasEle = typeof wp.ele === 'number' && !isNaN(wp.ele);
-    const elevText = hasEle
-      ? `${wp.ele} m (${Math.round(wp.ele * 3.28084)} ft)`
-      : 'Fetching...';
+    const elevText = hasEle ? formatElevation(wp.ele) : 'Fetching...';
+    const elevAttr = hasEle ? String(wp.ele) : '';
     const distInfo = computeWaypointTrackDistances(track.waypoints, index);
 
     el.pointInspector.innerHTML = `
@@ -2067,15 +2243,17 @@
           <button type="button" class="copy-coords-btn" data-lat="${wp.lat}" data-lng="${wp.lng}" title="Copy coordinates">Copy</button>
         </span>
         <span class="inspector-key">Elevation:</span>
-        <span class="inspector-val" id="insp-elev" data-track-id="${track.id}" data-wp-index="${index}">${elevText}</span>
+        <span class="inspector-val" id="insp-elev" data-track-id="${track.id}" data-wp-index="${index}" data-elev-m="${elevAttr}">${elevText}</span>
         <span class="inspector-key">From Start:</span>
-        <span class="inspector-val">${distInfo.fromStartText}</span>
+        <span class="inspector-val" id="insp-from-start" data-dist-m="${distInfo.fromStartMeters}">${distInfo.fromStartText}</span>
         <span class="inspector-key">From End:</span>
-        <span class="inspector-val">${distInfo.fromEndText}</span>
+        <span class="inspector-val" id="insp-from-end" data-dist-m="${distInfo.fromEndMeters}">${distInfo.fromEndText}</span>
       </div>
       <div class="inspector-address" id="insp-addr">Looking up OSM place info...</div>
       ${buildExternalMapLinksHtml(wp.lat, wp.lng)}
+      ${buildNearbyPoiSectionHtml()}
     `;
+    wireNearbyPoiButtons(el.pointInspector, wp.lat, wp.lng);
 
     const placeData = await reverseGeocodeNominatim(wp.lat, wp.lng);
     if (state.inspectorRequestId !== reqId) return;
@@ -2091,6 +2269,186 @@
     }
   }
 
+  // ==================== ADD / EDIT / DELETE CUSTOM GPX WAYPOINTS (<wpt>) ====================
+  function deleteGpxWaypoint(track, poiIndex) {
+    if (!track || !track.poiWaypoints || !track.poiWaypoints[poiIndex]) return;
+    pushUndoState('delete GPX waypoint');
+    track.poiWaypoints.splice(poiIndex, 1);
+
+    if (state.selectedPoi && state.selectedPoi.trackId === track.id) {
+      if (state.selectedPoi.index === poiIndex) {
+        clearPointInspector();
+      } else if (state.selectedPoi.index > poiIndex) {
+        state.selectedPoi.index -= 1;
+        inspectGpxWaypoint(track, state.selectedPoi.index);
+      }
+    }
+    map.closePopup();
+    renderTrackOnMap(track);
+    updateTrackStatsAndUI(track.id, false);
+  }
+
+  function closeWaypointModal() {
+    if (el.wptModal) {
+      el.wptModal.classList.add('hidden');
+    }
+    state.wptModalContext = null;
+  }
+
+  function openWaypointModal({
+    mode = 'add',
+    trackId = null,
+    poiIndex = -1,
+    lat,
+    lng,
+    ele = null,
+    name = '',
+    type = 'Waypoint',
+    desc = ''
+  }) {
+    if (!el.wptModal) return;
+
+    state.wptModalContext = { mode, trackId, poiIndex, lat, lng, ele };
+
+    if (el.wptModalTitle) {
+      el.wptModalTitle.textContent = mode === 'edit' ? 'Edit GPX Waypoint' : 'Add GPX Waypoint';
+    }
+    if (el.wptCoordsPreview) {
+      el.wptCoordsPreview.textContent = `${formatLatLon5(lat, lng)}${typeof ele === 'number' && !isNaN(ele) ? ` • ${formatElevation(ele)}` : ''}`;
+    }
+    if (el.wptNameInput) {
+      el.wptNameInput.value = name || '';
+    }
+    if (el.wptDescInput) {
+      el.wptDescInput.value = desc || '';
+    }
+    if (el.wptTypeSelect) {
+      const normalizedType = String(type || 'Waypoint').trim().toLowerCase();
+      const matchingOpt = Array.from(el.wptTypeSelect.options).find(
+        (opt) => opt.value.toLowerCase() === normalizedType
+      );
+      el.wptTypeSelect.value = matchingOpt ? matchingOpt.value : 'Waypoint';
+    }
+
+    if (el.wptTrackGroup && el.wptTrackSelect) {
+      if (mode === 'edit') {
+        el.wptTrackGroup.classList.add('hidden');
+      } else {
+        el.wptTrackGroup.classList.remove('hidden');
+        el.wptTrackSelect.innerHTML = '';
+        if (state.tracks.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '__new__';
+          opt.textContent = 'Create new "Waypoints" track';
+          el.wptTrackSelect.appendChild(opt);
+        } else {
+          state.tracks.forEach((t) => {
+            const opt = document.createElement('option');
+            opt.value = t.id;
+            opt.textContent = t.name;
+            el.wptTrackSelect.appendChild(opt);
+          });
+          const preferredId = trackId || state.activeTrackId || state.tracks[0].id;
+          if (preferredId && getTrackById(preferredId)) {
+            el.wptTrackSelect.value = preferredId;
+          }
+        }
+      }
+    }
+
+    el.wptModal.classList.remove('hidden');
+    if (el.wptNameInput) {
+      setTimeout(() => {
+        el.wptNameInput.focus();
+        el.wptNameInput.select();
+      }, 0);
+    }
+  }
+
+  function saveWaypointFromModal() {
+    const ctx = state.wptModalContext;
+    if (!ctx) return;
+
+    const rawName = el.wptNameInput ? el.wptNameInput.value.trim() : '';
+    const wptName = rawName || 'Waypoint';
+    const wptType = el.wptTypeSelect ? el.wptTypeSelect.value : 'Waypoint';
+    const wptDesc = el.wptDescInput ? el.wptDescInput.value.trim() : '';
+
+    if (ctx.mode === 'edit') {
+      const track = getTrackById(ctx.trackId);
+      const poi = track && track.poiWaypoints ? track.poiWaypoints[ctx.poiIndex] : null;
+      if (!track || !poi) {
+        closeWaypointModal();
+        return;
+      }
+      pushUndoState('edit GPX waypoint');
+      poi.name = wptName;
+      poi.type = wptType;
+      poi.sym = wptType;
+      poi.desc = wptDesc;
+
+      const editTrackId = track.id;
+      const editIdx = ctx.poiIndex;
+      closeWaypointModal();
+      renderTrackOnMap(track);
+      updateTrackStatsAndUI(editTrackId, false);
+      inspectGpxWaypoint(track, editIdx);
+      return;
+    }
+
+    // Adding a new GPX <wpt>
+    const selectedTrackId = el.wptTrackSelect ? el.wptTrackSelect.value : '';
+    pushUndoState('add GPX waypoint');
+
+    let targetTrack = selectedTrackId && selectedTrackId !== '__new__'
+      ? getTrackById(selectedTrackId)
+      : getActiveTrack();
+
+    if (!targetTrack) {
+      targetTrack = createTrackObject('Waypoints', [], []);
+      state.tracks.push(targetTrack);
+    }
+
+    if (!Array.isArray(targetTrack.poiWaypoints)) {
+      targetTrack.poiWaypoints = [];
+    }
+    targetTrack.visible = true;
+
+    const newPoi = {
+      lat: ctx.lat,
+      lng: ctx.lng,
+      ele: typeof ctx.ele === 'number' && !isNaN(ctx.ele) ? Math.round(ctx.ele * 10) / 10 : null,
+      time: '',
+      name: wptName,
+      cmt: '',
+      desc: wptDesc,
+      sym: wptType,
+      type: wptType,
+      extraXml: ''
+    };
+
+    targetTrack.poiWaypoints.push(newPoi);
+    const newIndex = targetTrack.poiWaypoints.length - 1;
+    state.activeTrackId = targetTrack.id;
+
+    closeWaypointModal();
+    renderTrackOnMap(targetTrack);
+    updateTrackStatsAndUI(targetTrack.id, false);
+    inspectGpxWaypoint(targetTrack, newIndex);
+  }
+
+  if (el.wptModalClose) el.wptModalClose.addEventListener('click', closeWaypointModal);
+  if (el.wptModalCancel) el.wptModalCancel.addEventListener('click', closeWaypointModal);
+  if (el.wptModalConfirm) el.wptModalConfirm.addEventListener('click', saveWaypointFromModal);
+  if (el.wptNameInput) {
+    el.wptNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveWaypointFromModal();
+      }
+    });
+  }
+
   /**
    * Inspects a standalone GPX <wpt> marker in both the Clicked Point Inspector and map popup.
    */
@@ -2098,6 +2456,7 @@
     if (!track || !track.poiWaypoints || !track.poiWaypoints[poiIndex]) return;
 
     const reqId = ++state.inspectorRequestId;
+    state.nearbyPoiCategory = '';
     const poi = track.poiWaypoints[poiIndex];
 
     if (state.inspectorMarker) {
@@ -2126,9 +2485,8 @@
     const titleText = poi.name || `Waypoint ${poiIndex + 1}`;
     const formattedCoords = formatLatLon5(poi.lat, poi.lng);
     const hasEle = typeof poi.ele === 'number' && !isNaN(poi.ele);
-    const initialElevText = hasEle
-      ? `${poi.ele} m (${Math.round(poi.ele * 3.28084)} ft)`
-      : 'Loading...';
+    const initialElevText = hasEle ? formatElevation(poi.ele) : 'Loading...';
+    const initialElevAttr = hasEle ? String(poi.ele) : '';
 
     const typeParts = [];
     if (poi.type) typeParts.push(poi.type);
@@ -2159,11 +2517,42 @@
           <button type="button" class="copy-coords-btn" data-lat="${poi.lat}" data-lng="${poi.lng}" title="Copy coordinates">Copy</button>
         </span>
         <span class="inspector-key">Elevation:</span>
-        <span class="inspector-val" id="insp-elev">${initialElevText}</span>
+        <span class="inspector-val" id="insp-elev" data-elev-m="${initialElevAttr}">${initialElevText}</span>
       </div>
       <div class="inspector-address" id="insp-addr">Looking up OSM place info...</div>
-      ${buildExternalMapLinksHtml(poi.lat, poi.lng)}
+      <div class="popup-actions">
+        <div class="external-map-links">
+          <button type="button" class="popup-btn accent" id="insp-edit-poi-btn">Edit Waypoint</button>
+          <button type="button" class="popup-btn danger" id="insp-delete-poi-btn">Delete Waypoint</button>
+        </div>
+        ${buildExternalMapLinksHtml(poi.lat, poi.lng)}
+      </div>
+      ${buildNearbyPoiSectionHtml()}
     `;
+    wireNearbyPoiButtons(el.pointInspector, poi.lat, poi.lng);
+
+    const inspEditBtn = el.pointInspector.querySelector('#insp-edit-poi-btn');
+    if (inspEditBtn) {
+      inspEditBtn.addEventListener('click', () => {
+        openWaypointModal({
+          mode: 'edit',
+          trackId: track.id,
+          poiIndex,
+          lat: poi.lat,
+          lng: poi.lng,
+          ele: poi.ele,
+          name: poi.name,
+          type: poi.type || poi.sym || 'Waypoint',
+          desc: poi.desc
+        });
+      });
+    }
+    const inspDeleteBtn = el.pointInspector.querySelector('#insp-delete-poi-btn');
+    if (inspDeleteBtn) {
+      inspDeleteBtn.addEventListener('click', () => {
+        deleteGpxWaypoint(track, poiIndex);
+      });
+    }
 
     const popupContainer = document.createElement('div');
     popupContainer.innerHTML = `
@@ -2175,7 +2564,7 @@
           <span>${formattedCoords}</span>
           <button type="button" class="copy-coords-btn" data-lat="${poi.lat}" data-lng="${poi.lng}" title="Copy coordinates">Copy</button>
         </div>
-        <div id="active-poi-popup-elev" style="margin-top:3px;">Elevation: ${initialElevText}</div>
+        <div id="active-poi-popup-elev" data-elev-m="${initialElevAttr}" style="margin-top:3px;">Elevation: ${initialElevText}</div>
       </div>
       <div class="popup-detail">
         ${poi.desc ? `<div>${escapeHtml(poi.desc)}</div>` : ''}
@@ -2183,9 +2572,37 @@
         <div>Track: <strong>${escapeHtml(track.name)}</strong></div>
       </div>
       <div class="popup-actions">
+        <div class="external-map-links">
+          <button type="button" class="popup-btn accent" id="popup-edit-poi-btn">Edit</button>
+          <button type="button" class="popup-btn danger" id="popup-delete-poi-btn">Delete</button>
+        </div>
         ${buildExternalMapLinksHtml(poi.lat, poi.lng)}
       </div>
     `;
+
+    const popupEditBtn = popupContainer.querySelector('#popup-edit-poi-btn');
+    if (popupEditBtn) {
+      popupEditBtn.addEventListener('click', () => {
+        map.closePopup();
+        openWaypointModal({
+          mode: 'edit',
+          trackId: track.id,
+          poiIndex,
+          lat: poi.lat,
+          lng: poi.lng,
+          ele: poi.ele,
+          name: poi.name,
+          type: poi.type || poi.sym || 'Waypoint',
+          desc: poi.desc
+        });
+      });
+    }
+    const popupDeleteBtn = popupContainer.querySelector('#popup-delete-poi-btn');
+    if (popupDeleteBtn) {
+      popupDeleteBtn.addEventListener('click', () => {
+        deleteGpxWaypoint(track, poiIndex);
+      });
+    }
 
     L.popup({ closeButton: true, offset: [0, -24], autoPan: true })
       .setLatLng([poi.lat, poi.lng])
@@ -2199,12 +2616,19 @@
 
     if (state.inspectorRequestId !== reqId) return;
 
-    const elevText = elev !== null ? `${elev} m (${Math.round(elev * 3.28084)} ft)` : 'N/A';
+    const elevText = elev !== null ? formatElevation(elev) : 'N/A';
+    const elevAttr = elev !== null ? String(elev) : '';
     const inspElevEl = document.getElementById('insp-elev');
-    if (inspElevEl) inspElevEl.textContent = elevText;
+    if (inspElevEl) {
+      inspElevEl.dataset.elevM = elevAttr;
+      inspElevEl.textContent = elevText;
+    }
 
     const popupElevEl = document.getElementById('active-poi-popup-elev');
-    if (popupElevEl) popupElevEl.textContent = `Elevation: ${elevText}`;
+    if (popupElevEl) {
+      popupElevEl.dataset.elevM = elevAttr;
+      popupElevEl.textContent = `Elevation: ${elevText}`;
+    }
 
     const placeName = placeData?.display_name || 'Open area / Unnamed location';
     const category = placeData?.type ? `${placeData.class || ''}: ${placeData.type}`.replace(/^:\s*/, '') : '';
@@ -2219,6 +2643,7 @@
 
   async function inspectMapPoint(lat, lng) {
     const reqId = ++state.inspectorRequestId;
+    state.nearbyPoiCategory = '';
 
     if (state.inspectorMarker) {
       map.removeLayer(state.inspectorMarker);
@@ -2254,7 +2679,8 @@
 
     const formattedCoords = formatLatLon5(lat, lng);
 
-    const initialHtml = `
+    const initialPopupEl = document.createElement('div');
+    initialPopupEl.innerHTML = `
       <div class="popup-title">Point Information</div>
       <div class="popup-coords">
         <div class="coords-row">
@@ -2266,9 +2692,14 @@
       <div class="popup-actions">
         ${buildExternalMapLinksHtml(lat, lng)}
       </div>
+      ${buildNearbyPoiSectionHtml()}
     `;
+    wireNearbyPoiButtons(initialPopupEl, lat, lng);
 
-    state.inspectorMarker.bindPopup(initialHtml).openPopup();
+    state.inspectorMarker.bindPopup(initialPopupEl).openPopup();
+
+    let resolvedElev = null;
+    let resolvedPlaceName = '';
 
     el.pointInspector.innerHTML = `
       <div class="inspector-grid">
@@ -2281,8 +2712,26 @@
         <span class="inspector-val" id="insp-elev">Loading...</span>
       </div>
       <div class="inspector-address" id="insp-addr">Looking up OSM place info...</div>
-      ${buildExternalMapLinksHtml(lat, lng)}
+      <div class="popup-actions">
+        <button type="button" class="popup-btn accent" id="insp-add-wpt-btn">+ Add GPX Waypoint (&lt;wpt&gt;)</button>
+        ${buildExternalMapLinksHtml(lat, lng)}
+      </div>
+      ${buildNearbyPoiSectionHtml()}
     `;
+    wireNearbyPoiButtons(el.pointInspector, lat, lng);
+
+    const inspAddWptBtn = el.pointInspector.querySelector('#insp-add-wpt-btn');
+    if (inspAddWptBtn) {
+      inspAddWptBtn.addEventListener('click', () => {
+        openWaypointModal({
+          mode: 'add',
+          lat,
+          lng,
+          ele: resolvedElev,
+          name: resolvedPlaceName
+        });
+      });
+    }
 
     // Fetch Elevation & Nominatim Reverse Geocode in parallel
     const [elev, placeData] = await Promise.all([
@@ -2292,14 +2741,20 @@
 
     if (state.inspectorRequestId !== reqId) return;
 
-    const elevText = elev !== null ? `${elev} m (${Math.round(elev * 3.28084)} ft)` : 'N/A';
+    resolvedElev = elev;
+    resolvedPlaceName = placeData?.name || '';
+    const elevText = elev !== null ? formatElevation(elev) : 'N/A';
+    const elevAttr = elev !== null ? String(elev) : '';
     const placeName = placeData?.display_name || 'Open area / Unnamed location';
     const category = placeData?.type ? `${placeData.class || ''}: ${placeData.type}`.replace(/^:\s*/, '') : '';
 
     // Update Sidebar Inspector
     const inspElevEl = document.getElementById('insp-elev');
     const inspAddrEl = document.getElementById('insp-addr');
-    if (inspElevEl) inspElevEl.textContent = elevText;
+    if (inspElevEl) {
+      inspElevEl.dataset.elevM = elevAttr;
+      inspElevEl.textContent = elevText;
+    }
     if (inspAddrEl) {
       inspAddrEl.innerHTML = `
         ${category ? `<strong style="color:#10b981;text-transform:capitalize;">${escapeHtml(category)}</strong><br/>` : ''}
@@ -2319,15 +2774,18 @@
             <span>${formattedCoords}</span>
             <button type="button" class="copy-coords-btn" data-lat="${lat}" data-lng="${lng}" title="Copy coordinates">Copy</button>
           </div>
-          <div style="margin-top:3px;">Elev: ${elevText}</div>
+          <div id="insp-popup-elev" data-elev-m="${elevAttr}" style="margin-top:3px;">Elev: ${elevText}</div>
         </div>
         <div class="popup-detail">${escapeHtml(placeName)}</div>
         <div class="popup-actions">
           <button type="button" class="popup-btn primary" id="insp-start-track-here">Start New Track Here</button>
+          <button type="button" class="popup-btn accent" id="popup-add-wpt-btn">+ Add GPX Waypoint (&lt;wpt&gt;)</button>
           ${buildExternalMapLinksHtml(lat, lng)}
         </div>
+        ${buildNearbyPoiSectionHtml()}
       `;
 
+      wireNearbyPoiButtons(popupContent, lat, lng);
       state.inspectorMarker.setPopupContent(popupContent);
       const startBtn = popupContent.querySelector('#insp-start-track-here');
       if (startBtn) {
@@ -2340,6 +2798,19 @@
           active.waypoints.push(wp);
           renderTrackOnMap(active);
           updateTrackStatsAndUI(active.id);
+        });
+      }
+      const addWptBtn = popupContent.querySelector('#popup-add-wpt-btn');
+      if (addWptBtn) {
+        addWptBtn.addEventListener('click', () => {
+          map.closePopup();
+          openWaypointModal({
+            mode: 'add',
+            lat,
+            lng,
+            ele: elev,
+            name: placeData?.name || ''
+          });
         });
       }
     }
@@ -2447,21 +2918,333 @@
     }
   }
 
+  // ==================== ELEVATION METRICS, GRADIENT, RIDE TIME, TRIP SUMMARY & DISTANCE MARKERS ====================
+  function formatEstimatedRideTime(distanceMeters, elevGainMeters, speedKmh = state.ridingSpeedKmh) {
+    if (!distanceMeters || distanceMeters <= 0) return '0m';
+    const distanceKm = distanceMeters / 1000;
+    const safeSpeedKmh = Math.max(5, Math.min(60, Number(speedKmh) || 20));
+    const totalHours = (distanceKm / safeSpeedKmh) + ((elevGainMeters || 0) / 300) * (10 / 60);
+    const totalMinutes = Math.max(1, Math.round(totalHours * 60));
+    const hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+  }
+
+  function getGradientColor(pct) {
+    if (pct === null || pct === undefined || isNaN(pct)) return '#10b981';
+    if (pct < -6) return '#2563eb';
+    if (pct < -1) return '#38bdf8';
+    if (pct < 3) return '#10b981';
+    if (pct < 6) return '#f59e0b';
+    if (pct < 9) return '#f97316';
+    return '#ef4444';
+  }
+
+  function computeElevationProfileMetrics(track) {
+    if (!track || !Array.isArray(track.waypoints) || track.waypoints.length === 0) {
+      return { cumDistMeters: [], totalDistMeters: 0, gradPct: [], maxGradePct: null, biggestClimb: null };
+    }
+
+    const wps = track.waypoints;
+    const n = wps.length;
+    const cumDistMeters = new Array(n).fill(0);
+
+    for (let i = 1; i < n; i++) {
+      cumDistMeters[i] = cumDistMeters[i - 1] + haversineDistanceMeters(
+        wps[i - 1].lat,
+        wps[i - 1].lng,
+        wps[i].lat,
+        wps[i].lng
+      );
+    }
+    const totalDistMeters = cumDistMeters[n - 1] || 0;
+
+    // Smoothed grade (%) at each valid elevation point using >= 80m window where possible
+    const gradPct = new Array(n).fill(null);
+    let maxGradeAbs = 0;
+    let maxGradePct = null;
+
+    for (let i = 0; i < n; i++) {
+      if (typeof wps[i].ele !== 'number' || isNaN(wps[i].ele)) continue;
+
+      let left = i;
+      let right = i;
+      for (let step = 1; step <= 6; step++) {
+        if (left > 0) left -= 1;
+        if (right < n - 1) right += 1;
+        if (cumDistMeters[right] - cumDistMeters[left] >= 80) break;
+      }
+
+      while (left < i && (typeof wps[left].ele !== 'number' || isNaN(wps[left].ele))) left += 1;
+      while (right > i && (typeof wps[right].ele !== 'number' || isNaN(wps[right].ele))) right -= 1;
+
+      const spanDist = cumDistMeters[right] - cumDistMeters[left];
+      if (spanDist >= 10 && right > left) {
+        const rawPct = ((wps[right].ele - wps[left].ele) / spanDist) * 100;
+        const clamped = Math.max(-25, Math.min(25, rawPct));
+        gradPct[i] = clamped;
+        if (clamped > maxGradeAbs) {
+          maxGradeAbs = clamped;
+          maxGradePct = clamped;
+        }
+      }
+    }
+
+    // Identify biggest contiguous climb (gain >= 30m, avg grade >= 1.5%, small dip tolerance 15m)
+    let biggestClimb = null;
+    let climbStartIdx = null;
+    let peakIdx = null;
+    let minEleInClimb = Infinity;
+    let peakEleInClimb = -Infinity;
+
+    const finalizeClimb = () => {
+      if (climbStartIdx !== null && peakIdx !== null && peakIdx > climbStartIdx) {
+        const gain = wps[peakIdx].ele - wps[climbStartIdx].ele;
+        const dist = cumDistMeters[peakIdx] - cumDistMeters[climbStartIdx];
+        const avgGrade = dist > 0 ? (gain / dist) * 100 : 0;
+        if (gain >= 30 && avgGrade >= 1.5) {
+          if (!biggestClimb || gain > biggestClimb.gainMeters) {
+            biggestClimb = {
+              gainMeters: Math.round(gain),
+              distMeters: dist,
+              avgGradePct: avgGrade
+            };
+          }
+        }
+      }
+      climbStartIdx = null;
+      peakIdx = null;
+      minEleInClimb = Infinity;
+      peakEleInClimb = -Infinity;
+    };
+
+    for (let i = 0; i < n; i++) {
+      const ele = wps[i].ele;
+      if (typeof ele !== 'number' || isNaN(ele)) continue;
+
+      if (climbStartIdx === null) {
+        climbStartIdx = i;
+        peakIdx = i;
+        minEleInClimb = ele;
+        peakEleInClimb = ele;
+      } else if (ele >= peakEleInClimb) {
+        peakEleInClimb = ele;
+        peakIdx = i;
+      } else if (peakEleInClimb - ele > 15 || ele < minEleInClimb) {
+        finalizeClimb();
+        climbStartIdx = i;
+        peakIdx = i;
+        minEleInClimb = ele;
+        peakEleInClimb = ele;
+      }
+    }
+    finalizeClimb();
+
+    return { cumDistMeters, totalDistMeters, gradPct, maxGradePct, biggestClimb };
+  }
+
+  function clearElevationHoverMarker() {
+    state.hoveredElevIndex = null;
+    if (state.elevHoverMarker && map.hasLayer(state.elevHoverMarker)) {
+      map.removeLayer(state.elevHoverMarker);
+    }
+    state.elevHoverMarker = null;
+  }
+
+  function renderActiveTrackGradientLine() {
+    if (!state.gradientLineLayer) return;
+    state.gradientLineLayer.clearLayers();
+
+    if (!state.showGradientLine) return;
+    const track = getActiveTrack();
+    if (!track || track.visible === false || track.waypoints.length < 2) return;
+
+    const validCount = track.waypoints.filter((w) => typeof w.ele === 'number' && !isNaN(w.ele)).length;
+    if (validCount < 2) return;
+
+    const { gradPct } = computeElevationProfileMetrics(track);
+    for (let i = 0; i < track.waypoints.length - 1; i++) {
+      const a = track.waypoints[i];
+      const b = track.waypoints[i + 1];
+      let segPct = 0;
+      if (typeof a.ele === 'number' && typeof b.ele === 'number') {
+        const d = haversineDistanceMeters(a.lat, a.lng, b.lat, b.lng);
+        segPct = d >= 5 ? ((b.ele - a.ele) / d) * 100 : (gradPct[i] ?? 0);
+      } else {
+        segPct = gradPct[i] ?? gradPct[i + 1] ?? 0;
+      }
+
+      L.polyline([[a.lat, a.lng], [b.lat, b.lng]], {
+        color: getGradientColor(segPct),
+        weight: 5,
+        opacity: 0.92,
+        lineCap: 'round',
+        interactive: false
+      }).addTo(state.gradientLineLayer);
+    }
+  }
+
+  function syncDistanceMarkerOptions() {
+    if (!el.distMarkersSelect) return;
+
+    const unitOpts = isImperial()
+      ? [
+          { value: 'off', label: 'Off' },
+          { value: '1mi', label: '1 mi' },
+          { value: '5mi', label: '5 mi' },
+          { value: '10mi', label: '10 mi' }
+        ]
+      : [
+          { value: 'off', label: 'Off' },
+          { value: '1km', label: '1 km' },
+          { value: '5km', label: '5 km' },
+          { value: '10km', label: '10 km' }
+        ];
+
+    const modeMap = isImperial()
+      ? { '1km': '1mi', '5km': '5mi', '10km': '10mi' }
+      : { '1mi': '1km', '5mi': '5km', '10mi': '10km' };
+
+    if (modeMap[state.distMarkerMode]) {
+      state.distMarkerMode = modeMap[state.distMarkerMode];
+      try {
+        localStorage.setItem('gpx_builder_dist_markers', state.distMarkerMode);
+      } catch (_e) {
+        // Ignore
+      }
+    }
+
+    el.distMarkersSelect.innerHTML = unitOpts
+      .map((o) => `<option value="${o.value}">${o.label}</option>`)
+      .join('');
+    const validValues = unitOpts.map((o) => o.value);
+    if (!validValues.includes(state.distMarkerMode)) {
+      state.distMarkerMode = 'off';
+    }
+    el.distMarkersSelect.value = state.distMarkerMode;
+  }
+
+  function renderDistanceMarkersForActiveTrack() {
+    if (!state.distanceMarkerLayer) return;
+    state.distanceMarkerLayer.clearLayers();
+
+    if (!state.distMarkerMode || state.distMarkerMode === 'off') return;
+    const track = getActiveTrack();
+    if (!track || track.visible === false || track.waypoints.length < 2) return;
+
+    const configMap = {
+      '1mi': { stepMeters: 1609.344, unit: 'mi', stepVal: 1 },
+      '5mi': { stepMeters: 8046.72, unit: 'mi', stepVal: 5 },
+      '10mi': { stepMeters: 16093.44, unit: 'mi', stepVal: 10 },
+      '1km': { stepMeters: 1000, unit: 'km', stepVal: 1 },
+      '5km': { stepMeters: 5000, unit: 'km', stepVal: 5 },
+      '10km': { stepMeters: 10000, unit: 'km', stepVal: 10 }
+    };
+    const cfg = configMap[state.distMarkerMode];
+    if (!cfg) return;
+
+    let cumDist = 0;
+    let nextTarget = cfg.stepMeters;
+    let nextLabelVal = cfg.stepVal;
+    let markerCount = 0;
+    const MAX_DIST_MARKERS = 120;
+
+    for (let i = 1; i < track.waypoints.length; i++) {
+      if (markerCount >= MAX_DIST_MARKERS) break;
+      const p1 = track.waypoints[i - 1];
+      const p2 = track.waypoints[i];
+      const segLen = haversineDistanceMeters(p1.lat, p1.lng, p2.lat, p2.lng);
+      if (segLen <= 0) continue;
+
+      while (cumDist + segLen >= nextTarget && markerCount < MAX_DIST_MARKERS) {
+        const frac = (nextTarget - cumDist) / segLen;
+        const mLat = p1.lat + (p2.lat - p1.lat) * frac;
+        const mLng = p1.lng + (p2.lng - p1.lng) * frac;
+
+        const labelText = `${nextLabelVal} ${cfg.unit}`;
+        const icon = L.divIcon({
+          className: 'dist-marker-icon',
+          html: `<span class="dist-marker-pill">${escapeHtml(labelText)}</span>`,
+          iconSize: null
+        });
+        L.marker([mLat, mLng], {
+          icon,
+          interactive: false,
+          zIndexOffset: 350
+        }).addTo(state.distanceMarkerLayer);
+
+        markerCount += 1;
+        nextTarget += cfg.stepMeters;
+        nextLabelVal += cfg.stepVal;
+      }
+      cumDist += segLen;
+    }
+  }
+
+  function updateTripSummaryUI() {
+    if (!el.tripSummaryBar || !el.tripSummaryTitle || !el.tripSummaryStats) return;
+    const visibleTracks = state.tracks.filter((t) => t.visible !== false);
+
+    if (visibleTracks.length < 2) {
+      el.tripSummaryBar.classList.add('hidden');
+      return;
+    }
+
+    let totalMeters = 0;
+    let totalGain = 0;
+    let totalLoss = 0;
+
+    visibleTracks.forEach((t) => {
+      const s = t.stats || computeTrackStats(t.waypoints);
+      totalMeters += s.distanceMeters || 0;
+      totalGain += s.elevGain || 0;
+      totalLoss += s.elevLoss || 0;
+    });
+
+    const estTime = formatEstimatedRideTime(totalMeters, totalGain, state.ridingSpeedKmh);
+
+    el.tripSummaryTitle.textContent = `Trip Totals (${visibleTracks.length} visible tracks)`;
+    el.tripSummaryStats.innerHTML =
+      `${formatDistance(totalMeters, 1)} &bull; +${formatElevation(totalGain)} / -${formatElevation(totalLoss)} &bull; ~${estTime}`;
+    el.tripSummaryBar.classList.remove('hidden');
+  }
+
   // ==================== UI & TELEMETRY UPDATER ====================
   function updateTrackStatsAndUI(trackId, redrawProfile = true) {
     const track = getTrackById(trackId);
+
+    if (el.statDistanceUnit) el.statDistanceUnit.textContent = getDistanceUnit();
+    if (el.statElevUnit) el.statElevUnit.textContent = getElevationUnit();
 
     if (track) {
       track.stats = computeTrackStats(track.waypoints);
       el.activeTrackName.textContent = track.name;
       el.activeTrackPts.textContent = `${track.waypoints.length} pts`;
-      el.statDistance.textContent = track.stats.distanceMiles.toFixed(2);
-      el.statDistanceMi.textContent = `${track.stats.distanceKm.toFixed(2)} km`;
-      el.statElevGain.textContent = `+${track.stats.elevGain}`;
-      el.statElevLoss.textContent = `-${track.stats.elevLoss}`;
+      el.statDistance.textContent = formatDistanceValue(track.stats.distanceMeters, 2);
+      el.statElevGain.textContent = `+${formatElevationValue(track.stats.elevGain)}`;
+      el.statElevLoss.textContent = `-${formatElevationValue(track.stats.elevLoss)}`;
       el.statElevRange.innerHTML = track.stats.hasElev
-        ? `Min: ${track.stats.minElev}m<br />Max: ${track.stats.maxElev}m`
+        ? `Min: ${formatElevation(track.stats.minElev)}<br />Max: ${formatElevation(track.stats.maxElev)}`
         : 'Min: —<br />Max: —';
+
+      if (el.climbTimeStrip && el.statEstTime && el.statClimbSummary) {
+        if (track.waypoints.length >= 2) {
+          el.climbTimeStrip.classList.remove('hidden');
+          el.statEstTime.textContent = formatEstimatedRideTime(
+            track.stats.distanceMeters,
+            track.stats.elevGain,
+            state.ridingSpeedKmh
+          );
+          const metrics = computeElevationProfileMetrics(track);
+          const maxGradeStr = metrics.maxGradePct !== null ? `${metrics.maxGradePct.toFixed(1)}%` : '—';
+          const climbStr = metrics.biggestClimb
+            ? `${formatElevation(metrics.biggestClimb.gainMeters, { signed: true })} (${formatDistance(metrics.biggestClimb.distMeters, 1)} @ ${metrics.biggestClimb.avgGradePct.toFixed(1)}%)`
+            : 'None';
+          el.statClimbSummary.textContent = `Max grade: ${maxGradeStr} • Biggest climb: ${climbStr}`;
+        } else {
+          el.climbTimeStrip.classList.add('hidden');
+        }
+      }
 
       if (track.elevState?.isFetching) {
         if (!el.elevationStatus.textContent.startsWith('Fetching')) {
@@ -2478,20 +3261,25 @@
 
       if (redrawProfile) {
         drawElevationProfile(track);
+        renderActiveTrackGradientLine();
+        renderDistanceMarkersForActiveTrack();
       }
     } else {
       el.activeTrackName.textContent = 'No track selected';
       el.activeTrackPts.textContent = '0 pts';
       el.statDistance.textContent = '0.00';
-      el.statDistanceMi.textContent = '0.00 km';
       el.statElevGain.textContent = '+0';
       el.statElevLoss.textContent = '-0';
       el.statElevRange.innerHTML = 'Min: —<br />Max: —';
+      if (el.climbTimeStrip) el.climbTimeStrip.classList.add('hidden');
       el.elevationStatus.textContent = 'Ready';
       el.btnSaveGpx.disabled = true;
       el.elevProfileContainer.classList.add('hidden');
       if (el.elevPanelProgress) el.elevPanelProgress.classList.add('hidden');
       if (el.elevPanelError) el.elevPanelError.classList.add('hidden');
+      clearElevationHoverMarker();
+      renderActiveTrackGradientLine();
+      renderDistanceMarkersForActiveTrack();
     }
 
     renderSidebarTrackList();
@@ -2500,6 +3288,7 @@
 
   function renderSidebarTrackList() {
     el.trackCount.textContent = String(state.tracks.length);
+    updateTripSummaryUI();
 
     if (state.tracks.length === 0) {
       el.trackList.innerHTML = `
@@ -2535,7 +3324,7 @@
                   <div class="track-item-title" title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</div>
                 </div>
               `}
-              <div class="track-item-sub">${stats.distanceMiles.toFixed(2)} mi &bull; +${stats.elevGain}m / -${stats.elevLoss}m &bull; ${track.waypoints.length} pts${(track.poiWaypoints && track.poiWaypoints.length > 0) ? ` &bull; ${track.poiWaypoints.length} wpt${track.poiWaypoints.length === 1 ? '' : 's'}` : ''}</div>
+              <div class="track-item-sub">${formatDistance(stats.distanceMeters, 2)} &bull; +${formatElevation(stats.elevGain)} / -${formatElevation(stats.elevLoss)} &bull; ${track.waypoints.length} pts${(track.poiWaypoints && track.poiWaypoints.length > 0) ? ` &bull; ${track.poiWaypoints.length} wpt${track.poiWaypoints.length === 1 ? '' : 's'}` : ''}</div>
             </div>
           </div>
           <div class="track-item-actions">
@@ -2605,6 +3394,8 @@
             clearPointInspector();
           }
           renderTrackOnMap(track);
+          renderActiveTrackGradientLine();
+          renderDistanceMarkersForActiveTrack();
           renderSidebarTrackList();
         });
       }
@@ -2656,6 +3447,7 @@
           }
           return;
         }
+        clearElevationHoverMarker();
         state.activeTrackId = track.id;
         state.tracks.forEach((t) => renderTrackOnMap(t));
         updateTrackStatsAndUI(track.id);
@@ -2699,12 +3491,32 @@
   }
 
   // ==================== ELEVATION SPARKLINE CANVAS ====================
+  function findClosestWaypointIndexByRatio(track, ratio) {
+    if (!track || !track.waypoints || track.waypoints.length === 0) return 0;
+    const { cumDistMeters, totalDistMeters } = computeElevationProfileMetrics(track);
+    if (totalDistMeters <= 0) {
+      return Math.max(0, Math.min(track.waypoints.length - 1, Math.round(ratio * (track.waypoints.length - 1))));
+    }
+    const targetDist = ratio * totalDistMeters;
+    let bestIdx = 0;
+    let bestDiff = Infinity;
+    for (let i = 0; i < cumDistMeters.length; i++) {
+      const diff = Math.abs(cumDistMeters[i] - targetDist);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
   function drawElevationProfile(track) {
     if (!track || track.waypoints.length === 0) {
       el.elevProfileContainer.classList.add('hidden');
       if (el.elevPanelProgress) el.elevPanelProgress.classList.add('hidden');
       if (el.elevPanelError) el.elevPanelError.classList.add('hidden');
       if (el.elevHoverReadout) el.elevHoverReadout.textContent = '';
+      clearElevationHoverMarker();
       return;
     }
 
@@ -2715,24 +3527,48 @@
     if (!hasProgressMsg && !hasErrorMsg && validPts.length < 2) {
       el.elevProfileContainer.classList.add('hidden');
       if (el.elevHoverReadout) el.elevHoverReadout.textContent = '';
+      clearElevationHoverMarker();
       return;
     }
 
     el.elevProfileContainer.classList.remove('hidden');
 
-    // Update selected waypoint readout in the elevation profile header
+    const { cumDistMeters, totalDistMeters, gradPct } = computeElevationProfileMetrics(track);
+    const totalWps = track.waypoints.length;
+
+    const getXForIndex = (idx) => {
+      if (totalWps <= 1) return el.elevCanvas.width / 2;
+      if (totalDistMeters > 0) {
+        return (cumDistMeters[idx] / totalDistMeters) * el.elevCanvas.width;
+      }
+      return (idx / (totalWps - 1)) * el.elevCanvas.width;
+    };
+
+    const hasHoveredOnTrack = Boolean(
+      state.hoveredElevIndex !== null &&
+      track.waypoints[state.hoveredElevIndex]
+    );
     const hasSelectedOnTrack = Boolean(
       state.selectedWaypoint &&
       state.selectedWaypoint.trackId === track.id &&
       track.waypoints[state.selectedWaypoint.index]
     );
+
     if (el.elevHoverReadout) {
-      if (hasSelectedOnTrack) {
+      if (hasHoveredOnTrack) {
+        const hIdx = state.hoveredElevIndex;
+        const hWp = track.waypoints[hIdx];
+        const distStr = formatDistance(cumDistMeters[hIdx] || 0, 1);
+        const hElevStr = typeof hWp.ele === 'number' && !isNaN(hWp.ele) ? formatElevation(hWp.ele) : '—';
+        const g = gradPct[hIdx];
+        const gradeStr = g !== null ? ` • ${g >= 0 ? '+' : ''}${g.toFixed(1)}%` : '';
+        el.elevHoverReadout.textContent = `${distStr} • ${hElevStr}${gradeStr}`;
+      } else if (hasSelectedOnTrack) {
         const selIdx = state.selectedWaypoint.index;
         const selWp = track.waypoints[selIdx];
         const selName = selWp.name || formatWaypointName(selIdx + 1);
         const selElevStr =
-          typeof selWp.ele === 'number' && !isNaN(selWp.ele) ? `${selWp.ele} m` : 'Fetching...';
+          typeof selWp.ele === 'number' && !isNaN(selWp.ele) ? formatElevation(selWp.ele) : 'Fetching...';
         el.elevHoverReadout.textContent = `${selName} • ${selElevStr}`;
       } else {
         el.elevHoverReadout.textContent = '';
@@ -2768,10 +3604,12 @@
 
     if (validPts.length < 2) {
       canvas.classList.add('hidden');
+      if (el.elevGradientLegend) el.elevGradientLegend.classList.add('hidden');
       return;
     }
 
     canvas.classList.remove('hidden');
+    if (el.elevGradientLegend) el.elevGradientLegend.classList.remove('hidden');
 
     let minE = Math.min(...validPts.map((p) => p.ele));
     let maxE = Math.max(...validPts.map((p) => p.ele));
@@ -2783,47 +3621,53 @@
     const padTop = 8;
     const padBot = 8;
     const plotH = height - padTop - padBot;
-    const totalWps = track.waypoints.length;
 
-    let firstX = 0;
-    let lastX = width;
-    let started = false;
-
-    ctx.beginPath();
+    const plotPoints = [];
     track.waypoints.forEach((pt, idx) => {
       if (typeof pt.ele !== 'number' || isNaN(pt.ele)) return;
-      const x = totalWps > 1 ? (idx / (totalWps - 1)) * width : width / 2;
+      const x = getXForIndex(idx);
       const y = padTop + plotH - ((pt.ele - minE) / (maxE - minE)) * plotH;
-      if (!started) {
-        firstX = x;
-        ctx.moveTo(x, y);
-        started = true;
-      } else {
-        ctx.lineTo(x, y);
-      }
-      lastX = x;
+      plotPoints.push({ idx, x, y, ele: pt.ele });
     });
 
-    ctx.strokeStyle = '#10b981';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    // Draw gradient-colored area fill + stroke segments
+    for (let i = 0; i < plotPoints.length - 1; i++) {
+      const pA = plotPoints[i];
+      const pB = plotPoints[i + 1];
+      const distSpan = (cumDistMeters[pB.idx] || 0) - (cumDistMeters[pA.idx] || 0);
+      let segPct = gradPct[pA.idx] ?? 0;
+      if (distSpan >= 5) {
+        segPct = ((pB.ele - pA.ele) / distSpan) * 100;
+      }
+      const segColor = getGradientColor(segPct);
 
-    // Fill gradient under curve
-    ctx.lineTo(lastX, height);
-    ctx.lineTo(firstX, height);
-    ctx.closePath();
-    const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-    grad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
-    ctx.fillStyle = grad;
-    ctx.fill();
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pA.x, height);
+      ctx.lineTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.lineTo(pB.x, height);
+      ctx.closePath();
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = segColor;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.strokeStyle = segColor;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
 
     // Draw indicator for the currently selected waypoint on this track
     if (hasSelectedOnTrack) {
       const selIdx = state.selectedWaypoint.index;
       const selWp = track.waypoints[selIdx];
-      const rawX = totalWps > 1 ? (selIdx / (totalWps - 1)) * width : width / 2;
-      const selX = Math.max(5, Math.min(width - 5, rawX));
+      const selX = Math.max(5, Math.min(width - 5, getXForIndex(selIdx)));
 
       ctx.save();
       ctx.beginPath();
@@ -2853,9 +3697,113 @@
       }
       ctx.restore();
     }
+
+    // Draw live hover indicator synced with map tracking dot
+    if (hasHoveredOnTrack) {
+      const hIdx = state.hoveredElevIndex;
+      const hWp = track.waypoints[hIdx];
+      const hX = Math.max(4, Math.min(width - 4, getXForIndex(hIdx)));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(hX, 0);
+      ctx.lineTo(hX, height);
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (typeof hWp.ele === 'number' && !isNaN(hWp.ele)) {
+        const hY = padTop + plotH - ((hWp.ele - minE) / (maxE - minE)) * plotH;
+        ctx.beginPath();
+        ctx.arc(hX, hY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function updateElevationHoverMarker(track, idx) {
+    if (!track || track.visible === false || !track.waypoints[idx]) {
+      clearElevationHoverMarker();
+      return;
+    }
+
+    const wp = track.waypoints[idx];
+    const { cumDistMeters, gradPct } = computeElevationProfileMetrics(track);
+    const distStr = formatDistance(cumDistMeters[idx] || 0, 1);
+    const hasEle = typeof wp.ele === 'number' && !isNaN(wp.ele);
+    const elevStr = hasEle ? formatElevation(wp.ele) : '—';
+    const g = gradPct[idx];
+    const gradeStr = g !== null ? ` • ${g >= 0 ? '+' : ''}${g.toFixed(1)}%` : '';
+    const dotColor = g !== null ? getGradientColor(g) : '#0ea5e9';
+    const calloutText = `${distStr} • ${elevStr}${gradeStr}`;
+
+    const icon = L.divIcon({
+      className: 'elev-hover-map-icon',
+      html: `
+        <div class="elev-hover-pin-wrap">
+          <div class="elev-hover-pulse" style="border-color:${dotColor};"></div>
+          <div class="elev-hover-dot" style="background:${dotColor};"></div>
+          <div class="elev-hover-callout">${escapeHtml(calloutText)}</div>
+        </div>
+      `,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0]
+    });
+
+    if (!state.elevHoverMarker) {
+      state.elevHoverMarker = L.marker([wp.lat, wp.lng], {
+        icon,
+        interactive: false,
+        zIndexOffset: 1000
+      }).addTo(map);
+    } else {
+      state.elevHoverMarker.setLatLng([wp.lat, wp.lng]);
+      state.elevHoverMarker.setIcon(icon);
+      if (!map.hasLayer(state.elevHoverMarker)) {
+        state.elevHoverMarker.addTo(map);
+      }
+    }
   }
 
   if (el.elevCanvas) {
+    el.elevCanvas.addEventListener('mousemove', (e) => {
+      const track = getActiveTrack();
+      if (!track || track.waypoints.length === 0) return;
+
+      const rect = el.elevCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const idx = findClosestWaypointIndexByRatio(track, ratio);
+      const wp = track.waypoints[idx];
+      if (!wp) return;
+
+      if (state.hoveredElevIndex !== idx) {
+        state.hoveredElevIndex = idx;
+        drawElevationProfile(track);
+      }
+
+      updateElevationHoverMarker(track, idx);
+    });
+
+    const handleElevLeave = () => {
+      if (state.hoveredElevIndex !== null || state.elevHoverMarker) {
+        clearElevationHoverMarker();
+        const track = getActiveTrack();
+        if (track) drawElevationProfile(track);
+      }
+    };
+
+    el.elevCanvas.addEventListener('mouseleave', handleElevLeave);
+    if (el.elevProfileContainer) {
+      el.elevProfileContainer.addEventListener('mouseleave', handleElevLeave);
+    }
+
     el.elevCanvas.addEventListener('click', (e) => {
       const track = getActiveTrack();
       if (!track || track.waypoints.length === 0) return;
@@ -2863,9 +3811,8 @@
       const rect = el.elevCanvas.getBoundingClientRect();
       if (!rect.width) return;
 
-      const clickX = e.clientX - rect.left;
-      const ratio = Math.max(0, Math.min(1, clickX / rect.width));
-      const closestIndex = Math.round(ratio * (track.waypoints.length - 1));
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const closestIndex = findClosestWaypointIndexByRatio(track, ratio);
 
       selectTrackWaypoint(track, closestIndex, { fromProfile: true });
     });
@@ -3471,6 +4418,96 @@
     }
   }
 
+  function buildShareUrlForLibraryItem(item) {
+    return `${window.location.origin}${window.location.pathname}?load=${encodeURIComponent(item.name)}`;
+  }
+
+  async function copyLibraryShareLink(item, shareBtn) {
+    const shareUrl = buildShareUrlForLibraryItem(item);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = shareUrl;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (shareBtn) {
+        const origHtml = shareBtn.dataset.origHtml || shareBtn.innerHTML;
+        shareBtn.dataset.origHtml = origHtml;
+        shareBtn.classList.add('copied');
+        shareBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        setTimeout(() => {
+          shareBtn.classList.remove('copied');
+          shareBtn.innerHTML = origHtml;
+        }, 1500);
+      }
+    } catch (err) {
+      console.warn('Share link copy failed:', err);
+    }
+  }
+
+  function findLibraryItemMatch(items, rawTarget) {
+    const target = String(rawTarget || '').trim().toLowerCase();
+    const targetNoExt = target.replace(/\.gpx$/i, '');
+    if (!target) return null;
+
+    for (const item of items) {
+      const nameLow = (item.name || '').toLowerCase();
+      const nameNoExt = nameLow.replace(/\.gpx$/i, '');
+      const pathLow = (item.path || '').toLowerCase();
+      if (nameLow === target || nameNoExt === targetNoExt || pathLow === target) {
+        return item;
+      }
+      if (item.type === 'folder' && Array.isArray(item.files)) {
+        for (const subFile of item.files) {
+          const sNameLow = (subFile.name || '').toLowerCase();
+          const sNoExt = sNameLow.replace(/\.gpx$/i, '');
+          const sPathLow = (subFile.path || '').toLowerCase();
+          if (sNameLow === target || sNoExt === targetNoExt || sPathLow === target) {
+            return subFile;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  async function handleInitialShareQuery(items) {
+    if (state.initialShareLoadHandled) return;
+    state.initialShareLoadHandled = true;
+
+    const params = new URLSearchParams(window.location.search || '');
+    const rawParams = params.getAll('load');
+    if (rawParams.length === 0) return;
+
+    const targets = rawParams
+      .flatMap((val) => val.split(','))
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (targets.length === 0) return;
+
+    for (const target of targets) {
+      const match = findLibraryItemMatch(items, target);
+      if (!match) continue;
+      const btnEl = el.gpxLibraryList
+        ? Array.from(el.gpxLibraryList.querySelectorAll('.gpx-library-link')).find(
+            (b) => b.dataset.libPath === match.path
+          ) || null
+        : null;
+      if (match.type === 'folder') {
+        await loadLibraryFolder(match, btnEl);
+      } else {
+        await loadLibraryFile(match, btnEl);
+      }
+    }
+  }
+
   function renderGpxLibrary(items) {
     if (!el.gpxLibraryList) return;
     el.gpxLibraryList.innerHTML = '';
@@ -3491,11 +4528,21 @@
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
         <polyline points="14 2 14 8 20 8"></polyline>
       </svg>`;
+    const linkSvg = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>`;
 
     items.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'gpx-library-row';
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'gpx-library-link';
+      btn.dataset.libPath = item.path || '';
 
       const isFolder = item.type === 'folder';
       const metaText = isFolder && Array.isArray(item.files)
@@ -3520,7 +4567,17 @@
         }
       });
 
-      el.gpxLibraryList.appendChild(btn);
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'gpx-library-share-btn';
+      shareBtn.title = `Copy direct share link for "${item.name}"`;
+      shareBtn.setAttribute('aria-label', `Copy direct share link for ${item.name}`);
+      shareBtn.innerHTML = linkSvg;
+      shareBtn.addEventListener('click', () => copyLibraryShareLink(item, shareBtn));
+
+      row.appendChild(btn);
+      row.appendChild(shareBtn);
+      el.gpxLibraryList.appendChild(row);
     });
   }
 
@@ -3559,6 +4616,7 @@
     }
 
     renderGpxLibrary(items);
+    await handleInitialShareQuery(items);
   }
 
   if (el.btnRefreshLibrary) {
@@ -3567,6 +4625,743 @@
     });
   }
 
+  // Hydrate persisted unit & route-planning preferences
+  try {
+    const savedUnits = localStorage.getItem('gpx_builder_units');
+    if (savedUnits === 'metric' || savedUnits === 'imperial') {
+      state.unitSystem = savedUnits;
+    }
+
+    const savedSpeedKmh = parseFloat(localStorage.getItem('gpx_builder_speed_kmh'));
+    if (!isNaN(savedSpeedKmh) && savedSpeedKmh >= 5 && savedSpeedKmh <= 60) {
+      state.ridingSpeedKmh = savedSpeedKmh;
+    } else {
+      const legacyMph = parseFloat(localStorage.getItem('gpx_builder_speed_mph'));
+      if (!isNaN(legacyMph) && legacyMph >= 3 && legacyMph <= 35) {
+        state.ridingSpeedKmh = Math.round(legacyMph * 1.609344);
+      }
+    }
+
+    const savedDistMode = localStorage.getItem('gpx_builder_dist_markers');
+    if (savedDistMode && ['off', '1km', '5km', '10km', '1mi', '5mi', '10mi'].includes(savedDistMode)) {
+      state.distMarkerMode = savedDistMode;
+    }
+
+    const savedNearbyRadiusIdx = parseInt(localStorage.getItem('gpx_builder_nearby_radius_idx'), 10);
+    if (!isNaN(savedNearbyRadiusIdx) && savedNearbyRadiusIdx >= 0 && savedNearbyRadiusIdx <= 5) {
+      state.nearbyPoiRadiusIdx = savedNearbyRadiusIdx;
+    }
+  } catch (_e) {
+    // Ignore storage errors
+  }
+
+  function syncSpeedInputUI() {
+    if (!el.ridingSpeedInput) return;
+    if (isImperial()) {
+      el.ridingSpeedInput.min = '3';
+      el.ridingSpeedInput.max = '38';
+      el.ridingSpeedInput.value = String(Math.max(3, Math.min(38, Math.round(state.ridingSpeedKmh / 1.609344))));
+      el.ridingSpeedInput.ariaLabel = 'Average cycling speed in mph';
+    } else {
+      el.ridingSpeedInput.min = '5';
+      el.ridingSpeedInput.max = '60';
+      el.ridingSpeedInput.value = String(Math.max(5, Math.min(60, Math.round(state.ridingSpeedKmh))));
+      el.ridingSpeedInput.ariaLabel = 'Average cycling speed in km/h';
+    }
+    if (el.ridingSpeedUnit) {
+      el.ridingSpeedUnit.textContent = getSpeedUnit();
+    }
+  }
+
+  function refreshInspectorUnits() {
+    const updateElevEl = (targetEl, prefix = '') => {
+      if (!targetEl || !targetEl.dataset.elevM) return;
+      const m = parseFloat(targetEl.dataset.elevM);
+      if (!isNaN(m)) {
+        targetEl.textContent = `${prefix}${formatElevation(m)}`;
+      }
+    };
+    const updateDistEl = (targetEl, prefix = '') => {
+      if (!targetEl || !targetEl.dataset.distM) return;
+      const m = parseFloat(targetEl.dataset.distM);
+      if (!isNaN(m)) {
+        targetEl.textContent = `${prefix}${formatDistance(m, 2)}`;
+      }
+    };
+
+    updateElevEl(document.getElementById('insp-elev'));
+    updateElevEl(document.getElementById('active-wp-popup-elev'), 'Elevation: ');
+    updateElevEl(document.getElementById('active-poi-popup-elev'), 'Elevation: ');
+    updateElevEl(document.getElementById('insp-popup-elev'), 'Elev: ');
+
+    updateDistEl(document.getElementById('insp-from-start'));
+    updateDistEl(document.getElementById('insp-from-end'));
+    updateDistEl(document.getElementById('active-wp-popup-from-start'), 'From Start: ');
+    updateDistEl(document.getElementById('active-wp-popup-from-end'), 'From End: ');
+
+    syncNearbyControlsUI();
+
+    if (Array.isArray(state.overpassPois) && state.overpassPois.length > 0) {
+      renderOverpassPois(state.overpassPois);
+    }
+  }
+
+  function setUnitSystem(nextUnit, { persist = true } = {}) {
+    state.unitSystem = nextUnit === 'imperial' ? 'imperial' : 'metric';
+    if (persist) {
+      try {
+        localStorage.setItem('gpx_builder_units', state.unitSystem);
+      } catch (_e) {
+        // Ignore
+      }
+    }
+
+    if (el.unitToggle) {
+      el.unitToggle.querySelectorAll('[data-unit]').forEach((btn) => {
+        const isActive = btn.dataset.unit === state.unitSystem;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    updateMapScaleControl();
+    syncSpeedInputUI();
+    syncDistanceMarkerOptions();
+    updateTrackStatsAndUI(state.activeTrackId, true);
+    updateTripSummaryUI();
+    refreshInspectorUnits();
+  }
+
+  if (el.unitToggle) {
+    el.unitToggle.querySelectorAll('[data-unit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextUnit = btn.dataset.unit;
+        if (nextUnit && nextUnit !== state.unitSystem) {
+          setUnitSystem(nextUnit, { persist: true });
+        }
+      });
+    });
+  }
+
+  if (el.ridingSpeedInput) {
+    const onSpeedChange = () => {
+      const val = parseFloat(el.ridingSpeedInput.value);
+      if (isNaN(val)) return;
+      const clampedKmh = isImperial()
+        ? Math.max(3, Math.min(38, val)) * 1.609344
+        : Math.max(5, Math.min(60, val));
+      state.ridingSpeedKmh = clampedKmh;
+      try {
+        localStorage.setItem('gpx_builder_speed_kmh', String(Math.round(clampedKmh * 10) / 10));
+      } catch (_e) {
+        // Ignore
+      }
+      const active = getActiveTrack();
+      if (active && el.statEstTime) {
+        el.statEstTime.textContent = formatEstimatedRideTime(
+          active.stats.distanceMeters,
+          active.stats.elevGain,
+          state.ridingSpeedKmh
+        );
+      }
+      updateTripSummaryUI();
+    };
+    el.ridingSpeedInput.addEventListener('input', onSpeedChange);
+    el.ridingSpeedInput.addEventListener('change', onSpeedChange);
+  }
+
+  if (el.toggleGradientLine) {
+    el.toggleGradientLine.checked = state.showGradientLine;
+    el.toggleGradientLine.addEventListener('change', () => {
+      state.showGradientLine = Boolean(el.toggleGradientLine.checked);
+      renderActiveTrackGradientLine();
+    });
+  }
+
+  if (el.distMarkersSelect) {
+    el.distMarkersSelect.addEventListener('change', () => {
+      state.distMarkerMode = el.distMarkersSelect.value || 'off';
+      try {
+        localStorage.setItem('gpx_builder_dist_markers', state.distMarkerMode);
+      } catch (_e) {
+        // Ignore
+      }
+      renderDistanceMarkersForActiveTrack();
+    });
+  }
+
+  if (el.btnFitAllTracks) {
+    el.btnFitAllTracks.addEventListener('click', () => {
+      const visibleTracks = state.tracks.filter((t) => t.visible !== false);
+      fitMultipleTracksBounds(visibleTracks);
+    });
+  }
+
+  // ==================== NEARBY CYCLING POIs (OSM NOMINATIM) ====================
+  const OVERPASS_ENDPOINTS = [
+    'https://overpass-api.de/api/interpreter'
+  ];
+  let overpassRequestId = 0;
+
+  const OVERPASS_CATEGORIES = {
+    shop: {
+      label: 'Supermarket / Shop',
+      selectLabel: 'Shops (Supermarket / Convenience)',
+      plural: 'supermarkets',
+      fallbackLabel: 'Convenience Shop',
+      fallbackPlural: 'convenience shops',
+      color: '#f97316',
+      wptType: 'Food',
+      nominatimQuery: '[shop=supermarket]',
+      fallbackNominatimQuery: '[shop=convenience]',
+      overpassFilter: '["shop"="supermarket"]',
+      svg: '<circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>'
+    },
+    bakery: {
+      label: 'Bakery',
+      selectLabel: 'Bakery',
+      plural: 'bakeries',
+      color: '#eab308',
+      wptType: 'Food',
+      nominatimQuery: '[shop=bakery]',
+      overpassFilter: '["shop"="bakery"]',
+      svg: '<path d="M4.6 13.11l5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"></path><path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83"></path><path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4"></path><path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2"></path><path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5"></path>'
+    },
+    cafe: {
+      label: 'Café',
+      selectLabel: 'Cafés',
+      plural: 'cafés',
+      color: '#f59e0b',
+      wptType: 'Food',
+      nominatimQuery: '[amenity=cafe]',
+      overpassFilter: '["amenity"="cafe"]',
+      svg: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>'
+    },
+    pub: {
+      label: 'Pub',
+      selectLabel: 'Pubs',
+      plural: 'pubs',
+      color: '#d97706',
+      wptType: 'Food',
+      nominatimQuery: '[amenity=pub]',
+      overpassFilter: '["amenity"="pub"]',
+      svg: '<path d="M17 11h1a3 3 0 0 1 0 6h-1"></path><path d="M9 12v6"></path><path d="M13 12v6"></path><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 3 11 3s2 .5 3 .5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"></path><path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"></path>'
+    },
+    eat: {
+      label: 'Restaurant / Fast Food',
+      selectLabel: 'Eat (Restaurant / Fast Food)',
+      plural: 'restaurants',
+      fallbackLabel: 'Fast Food',
+      fallbackPlural: 'fast food spots',
+      color: '#ef4444',
+      wptType: 'Food',
+      nominatimQuery: '[amenity=restaurant]',
+      fallbackNominatimQuery: '[amenity=fast_food]',
+      overpassFilter: '["amenity"="restaurant"]',
+      svg: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>'
+    },
+    water: {
+      label: 'Drinking Water',
+      selectLabel: 'Drinking Water',
+      plural: 'water points',
+      color: '#0ea5e9',
+      wptType: 'Water',
+      nominatimQuery: '[amenity=drinking_water]',
+      overpassFilter: '["amenity"="drinking_water"]',
+      svg: '<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>'
+    },
+    bike: {
+      label: 'Bike Shop / Repair',
+      selectLabel: 'Bike Shop / Repair',
+      plural: 'bike shops',
+      fallbackLabel: 'Bike Repair Station',
+      fallbackPlural: 'bike repair stations',
+      color: '#10b981',
+      wptType: 'Bike',
+      nominatimQuery: '[shop=bicycle]',
+      fallbackNominatimQuery: '[amenity=bicycle_repair_station]',
+      overpassFilter: '["shop"="bicycle"]',
+      svg: '<circle cx="5.5" cy="17.5" r="3.5"></circle><circle cx="18.5" cy="17.5" r="3.5"></circle><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>'
+    },
+    camp: {
+      label: 'Campsite',
+      selectLabel: 'Camping',
+      plural: 'campsites',
+      color: '#8b5cf6',
+      wptType: 'Lodging',
+      nominatimQuery: '[tourism=camp_site]',
+      overpassFilter: '["tourism"="camp_site"]',
+      svg: '<path d="M3 20h18L12 4 3 20z"></path><path d="M12 13v7"></path>'
+    }
+  };
+
+  function setNearbyControlsDisabled(disabled) {
+    document.querySelectorAll('.nearby-cat-select, .nearby-radius-select').forEach((ctrl) => {
+      ctrl.disabled = Boolean(disabled);
+    });
+  }
+
+  function updateNearbyPoiStatus(message, isError = false) {
+    document.querySelectorAll('.nearby-poi-status').forEach((statusEl) => {
+      if (!message) {
+        statusEl.textContent = '';
+        statusEl.classList.add('hidden');
+        statusEl.classList.remove('error');
+      } else {
+        statusEl.textContent = message;
+        statusEl.classList.remove('hidden');
+        statusEl.classList.toggle('error', isError);
+      }
+    });
+  }
+
+  function syncNearbyControlsUI() {
+    const presets = getNearbyRadiusPresets();
+    const clampedIdx = Math.max(0, Math.min(presets.length - 1, parseInt(state.nearbyPoiRadiusIdx, 10) || 0));
+    state.nearbyPoiRadiusIdx = clampedIdx;
+    if (state.nearbyPoiCategory && !OVERPASS_CATEGORIES[state.nearbyPoiCategory]) {
+      state.nearbyPoiCategory = '';
+    }
+
+    document.querySelectorAll('.nearby-cat-select').forEach((sel) => {
+      sel.value = state.nearbyPoiCategory || '';
+    });
+
+    document.querySelectorAll('.nearby-radius-select').forEach((sel) => {
+      sel.innerHTML = presets
+        .map((p, idx) => `<option value="${idx}">${escapeHtml(p.optionLabel)}</option>`)
+        .join('');
+      sel.value = String(clampedIdx);
+    });
+  }
+
+  function clearOverpassPois() {
+    overpassRequestId += 1;
+    if (state.overpassPoiLayer) {
+      state.overpassPoiLayer.clearLayers();
+    }
+    state.overpassPois = [];
+    state.nearbyPoiCategory = '';
+    if (el.btnClearOverpass) {
+      el.btnClearOverpass.classList.add('hidden');
+    }
+    syncNearbyControlsUI();
+    setNearbyControlsDisabled(false);
+    updateNearbyPoiStatus('', false);
+  }
+
+  function buildNearbyPoiSectionHtml() {
+    if (state.nearbyPoiCategory && !OVERPASS_CATEGORIES[state.nearbyPoiCategory]) {
+      state.nearbyPoiCategory = '';
+    }
+    const catOptionsHtml =
+      `<option value=""${!state.nearbyPoiCategory ? ' selected' : ''}>Select place type…</option>` +
+      Object.entries(OVERPASS_CATEGORIES)
+        .map(
+          ([key, cat]) =>
+            `<option value="${key}"${key === state.nearbyPoiCategory ? ' selected' : ''}>${escapeHtml(cat.selectLabel)}</option>`
+        )
+        .join('');
+
+    const presets = getNearbyRadiusPresets();
+    const clampedIdx = Math.max(0, Math.min(presets.length - 1, parseInt(state.nearbyPoiRadiusIdx, 10) || 0));
+    const radiusOptionsHtml = presets
+      .map(
+        (p, idx) =>
+          `<option value="${idx}"${idx === clampedIdx ? ' selected' : ''}>${escapeHtml(p.optionLabel)}</option>`
+      )
+      .join('');
+
+    return `
+      <div class="nearby-poi-section">
+        <div class="nearby-poi-header-row">
+          <span class="nearby-poi-label">Find nearby (OSM):</span>
+          <label class="nearby-radius-wrap">
+            <span>Radius:</span>
+            <select class="compact-select nearby-radius-select" aria-label="Search radius">
+              ${radiusOptionsHtml}
+            </select>
+          </label>
+        </div>
+        <select class="compact-select nearby-cat-select" aria-label="Nearby POI category">
+          ${catOptionsHtml}
+        </select>
+        <div class="nearby-poi-status hidden" role="status" aria-live="polite"></div>
+      </div>
+    `;
+  }
+
+  function wireNearbyPoiButtons(containerEl, lat, lng) {
+    if (!containerEl) return;
+    const catSelect = containerEl.querySelector('.nearby-cat-select');
+    const radiusSelect = containerEl.querySelector('.nearby-radius-select');
+
+    if (catSelect) {
+      catSelect.addEventListener('click', (e) => e.stopPropagation());
+      catSelect.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const nextCat = catSelect.value || '';
+        state.nearbyPoiCategory = OVERPASS_CATEGORIES[nextCat] ? nextCat : '';
+        syncNearbyControlsUI();
+        if (state.nearbyPoiCategory) {
+          searchNearbyOverpassPois(lat, lng, state.nearbyPoiCategory);
+        }
+      });
+    }
+
+    if (radiusSelect) {
+      radiusSelect.addEventListener('click', (e) => e.stopPropagation());
+      radiusSelect.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const nextIdx = parseInt(radiusSelect.value, 10);
+        if (!isNaN(nextIdx) && nextIdx >= 0 && nextIdx <= 5) {
+          state.nearbyPoiRadiusIdx = nextIdx;
+          try {
+            localStorage.setItem('gpx_builder_nearby_radius_idx', String(nextIdx));
+          } catch (_err) {
+            // Ignore
+          }
+          syncNearbyControlsUI();
+          if (state.nearbyPoiCategory && OVERPASS_CATEGORIES[state.nearbyPoiCategory]) {
+            searchNearbyOverpassPois(lat, lng, state.nearbyPoiCategory);
+          }
+        }
+      });
+    }
+  }
+
+  function buildNearbyViewbox(lat, lng, radiusMeters) {
+    const latDelta = radiusMeters / 111320;
+    const lngDelta = radiusMeters / (111320 * Math.max(0.15, Math.cos((lat * Math.PI) / 180)));
+    const west = (lng - lngDelta).toFixed(5);
+    const north = (lat + latDelta).toFixed(5);
+    const east = (lng + lngDelta).toFixed(5);
+    const south = (lat - latDelta).toFixed(5);
+    return `${west},${north},${east},${south}`;
+  }
+
+  async function fetchNominatimNearbyPois(lat, lng, tagQuery, radiusMeters, timeoutMs = 10000) {
+    const viewbox = buildNearbyViewbox(lat, lng, radiusMeters);
+    const url =
+      `https://nominatim.openstreetmap.org/search?format=jsonv2` +
+      `&q=${encodeURIComponent(tagQuery)}` +
+      `&viewbox=${encodeURIComponent(viewbox)}` +
+      `&bounded=1&limit=40&extratags=1`;
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        headers: { 'Accept-Language': 'en' },
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } finally {
+      if (timerId !== null) clearTimeout(timerId);
+    }
+  }
+
+  async function fetchOverpassData(qlQuery, timeoutMs = 8000) {
+    let lastError = null;
+    for (const endpoint of OVERPASS_ENDPOINTS) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+          },
+          body: `data=${encodeURIComponent(qlQuery)}`,
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) {
+          lastError = new Error(`HTTP ${res.status}`);
+          continue;
+        }
+        return await res.json();
+      } catch (err) {
+        lastError = err;
+      } finally {
+        if (timerId !== null) clearTimeout(timerId);
+      }
+    }
+    throw lastError || new Error('Overpass API request failed.');
+  }
+
+  function addOverpassPoiAsGpxWaypoint(poi, btnEl) {
+    pushUndoState('add Overpass POI waypoint');
+
+    let targetTrack = getActiveTrack();
+    if (!targetTrack) {
+      targetTrack = createTrackObject('Waypoints', [], []);
+      state.tracks.push(targetTrack);
+    }
+    if (!Array.isArray(targetTrack.poiWaypoints)) {
+      targetTrack.poiWaypoints = [];
+    }
+    targetTrack.visible = true;
+
+    const descParts = [poi.categoryLabel];
+    if (poi.tags?.opening_hours) descParts.push(`Hours: ${poi.tags.opening_hours}`);
+    if (poi.tags?.website) descParts.push(poi.tags.website);
+
+    targetTrack.poiWaypoints.push({
+      lat: poi.lat,
+      lng: poi.lng,
+      ele: null,
+      time: '',
+      name: poi.name,
+      cmt: '',
+      desc: descParts.join(' • '),
+      sym: poi.wptType,
+      type: poi.wptType,
+      extraXml: ''
+    });
+
+    state.activeTrackId = targetTrack.id;
+    renderTrackOnMap(targetTrack);
+    updateTrackStatsAndUI(targetTrack.id, false);
+
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = `✓ Added to ${targetTrack.name}`;
+    }
+  }
+
+  function renderOverpassPois(pois) {
+    if (!state.overpassPoiLayer) return;
+    state.overpassPoiLayer.clearLayers();
+    state.overpassPois = pois;
+
+    if (el.btnClearOverpass) {
+      el.btnClearOverpass.classList.toggle('hidden', pois.length === 0);
+    }
+
+    pois.forEach((poi) => {
+      const cat = OVERPASS_CATEGORIES[poi.catKey] || OVERPASS_CATEGORIES.cafe;
+      const icon = L.divIcon({
+        className: 'overpass-poi-marker',
+        html: `<div class="overpass-poi-badge" style="background:${cat.color};"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cat.svg}</svg></div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -12]
+      });
+
+      const marker = L.marker([poi.lat, poi.lng], {
+        icon,
+        zIndexOffset: 420,
+        title: poi.name
+      }).addTo(state.overpassPoiLayer);
+
+      marker.bindTooltip(escapeHtml(poi.name), {
+        direction: 'top',
+        offset: [0, -12]
+      });
+
+      marker.on('click', (e) => {
+        L.DomEvent.stopPropagation(e);
+        suppressMapClickThisTick();
+
+        const formattedCoords = formatLatLon5(poi.lat, poi.lng);
+        const distText =
+          typeof poi.distMeters === 'number' && !isNaN(poi.distMeters)
+            ? `${formatShortDistance(poi.distMeters)} away`
+            : '';
+        const tagLines = [];
+        if (poi.address) tagLines.push(escapeHtml(poi.address));
+        if (poi.tags?.opening_hours) tagLines.push(`Hours: ${escapeHtml(poi.tags.opening_hours)}`);
+        if (poi.tags?.cuisine) tagLines.push(`Cuisine: ${escapeHtml(poi.tags.cuisine)}`);
+        if (poi.tags?.phone) tagLines.push(`Tel: ${escapeHtml(poi.tags.phone)}`);
+        if (poi.tags?.website) {
+          const safeUrl = /^https?:\/\//i.test(poi.tags.website) ? poi.tags.website : `https://${poi.tags.website}`;
+          tagLines.push(`<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Website &#8599;</a>`);
+        }
+
+        const popupEl = document.createElement('div');
+        popupEl.innerHTML = `
+          <div class="popup-title">
+            <span>${escapeHtml(poi.name)}</span>
+          </div>
+          <div class="popup-coords">
+            <div class="coords-row">
+              <span>${formattedCoords}</span>
+              <button type="button" class="copy-coords-btn" data-lat="${poi.lat}" data-lng="${poi.lng}" title="Copy coordinates">Copy</button>
+            </div>
+          </div>
+          <div class="popup-detail">
+            <div><strong style="color:${cat.color};">${escapeHtml(poi.categoryLabel)}</strong>${distText ? ` &bull; ${escapeHtml(distText)}` : ''}</div>
+            ${tagLines.map((line) => `<div>${line}</div>`).join('')}
+          </div>
+          <div class="popup-actions">
+            <button type="button" class="popup-btn primary" id="popup-overpass-add-wpt">+ Add as GPX Waypoint</button>
+            ${buildExternalMapLinksHtml(poi.lat, poi.lng)}
+          </div>
+        `;
+
+        const addBtn = popupEl.querySelector('#popup-overpass-add-wpt');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => addOverpassPoiAsGpxWaypoint(poi, addBtn));
+        }
+
+        L.popup({ closeButton: true, offset: [0, -10], autoPan: true })
+          .setLatLng([poi.lat, poi.lng])
+          .setContent(popupEl)
+          .openOn(map);
+      });
+    });
+  }
+
+  function mapNominatimPoiItems(items, lat, lng, catKey, cat, radiusMeters, displayLabel = cat.label) {
+    const seen = new Set();
+    const pois = [];
+
+    items.forEach((item) => {
+      const pLat = parseFloat(item.lat);
+      const pLng = parseFloat(item.lon);
+      if (isNaN(pLat) || isNaN(pLng)) return;
+
+      const distMeters = haversineDistanceMeters(lat, lng, pLat, pLng);
+      if (distMeters > radiusMeters) return;
+
+      const rawName = (item.name || '').trim();
+      const parts = (item.display_name || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const name = rawName || (parts[0] ? `${displayLabel} (${parts[0]})` : displayLabel);
+
+      const dedupKey = `${pLat.toFixed(4)},${pLng.toFixed(4)}:${name.toLowerCase()}`;
+      if (seen.has(dedupKey)) return;
+      seen.add(dedupKey);
+
+      const addressParts = rawName && parts[0]?.toLowerCase() === rawName.toLowerCase() ? parts.slice(1, 4) : parts.slice(0, 3);
+      pois.push({
+        lat: pLat,
+        lng: pLng,
+        catKey,
+        categoryLabel: displayLabel,
+        wptType: cat.wptType,
+        name,
+        address: addressParts.join(', '),
+        tags: item.extratags || {},
+        distMeters
+      });
+    });
+
+    pois.sort((a, b) => a.distMeters - b.distMeters);
+    return pois;
+  }
+
+  async function searchNearbyOverpassPois(lat, lng, catKey) {
+    const cat = OVERPASS_CATEGORIES[catKey];
+    if (!cat) return;
+
+    const reqId = ++overpassRequestId;
+    const radiusMeters = getNearbySearchRadiusMeters();
+    const radiusLabel = getNearbySearchRadiusLabel();
+    setNearbyControlsDisabled(true);
+    updateNearbyPoiStatus(`Searching ${cat.plural} within ${radiusLabel}...`, false);
+
+    let pois = null;
+    let usedFallback = false;
+
+    try {
+      let items = await fetchNominatimNearbyPois(lat, lng, cat.nominatimQuery, radiusMeters);
+      if (reqId !== overpassRequestId) return;
+
+      if (items.length === 0 && cat.fallbackNominatimQuery) {
+        usedFallback = true;
+        items = await fetchNominatimNearbyPois(lat, lng, cat.fallbackNominatimQuery, radiusMeters);
+        if (reqId !== overpassRequestId) return;
+      }
+
+      const displayLabel = usedFallback && cat.fallbackLabel ? cat.fallbackLabel : cat.label;
+      pois = mapNominatimPoiItems(items, lat, lng, catKey, cat, radiusMeters, displayLabel);
+    } catch (nomErr) {
+      if (reqId !== overpassRequestId) return;
+      console.warn('Nominatim POI search failed, trying Overpass fallback:', nomErr);
+
+      try {
+        const aroundClause = `(around:${radiusMeters},${lat.toFixed(5)},${lng.toFixed(5)})`;
+        const qlQuery = `[out:json][timeout:8];(\n  node${cat.overpassFilter}${aroundClause};\n);\nout 40;`;
+        const data = await fetchOverpassData(qlQuery, 8000);
+        if (reqId !== overpassRequestId) return;
+
+        const elements = Array.isArray(data && data.elements) ? data.elements : [];
+        const seen = new Set();
+        pois = [];
+        elements.forEach((item) => {
+          const pLat = typeof item.lat === 'number' ? item.lat : null;
+          const pLng = typeof item.lon === 'number' ? item.lon : null;
+          if (pLat === null || pLng === null || isNaN(pLat) || isNaN(pLng)) return;
+
+          const tags = item.tags || {};
+          const name = (tags.name || '').trim() || cat.label;
+          const dedupKey = `${pLat.toFixed(4)},${pLng.toFixed(4)}:${name.toLowerCase()}`;
+          if (seen.has(dedupKey)) return;
+          seen.add(dedupKey);
+
+          pois.push({
+            lat: pLat,
+            lng: pLng,
+            catKey,
+            categoryLabel: cat.label,
+            wptType: cat.wptType,
+            name,
+            address: '',
+            tags,
+            distMeters: haversineDistanceMeters(lat, lng, pLat, pLng)
+          });
+        });
+        pois.sort((a, b) => a.distMeters - b.distMeters);
+      } catch (ovErr) {
+        if (reqId !== overpassRequestId) return;
+        console.warn('Overpass fallback failed:', ovErr);
+      }
+    }
+
+    if (reqId !== overpassRequestId) return;
+
+    try {
+      if (pois === null) {
+        updateNearbyPoiStatus('Could not reach OpenStreetMap search API. Please try again.', true);
+        return;
+      }
+
+      renderOverpassPois(pois);
+      const pluralLabel = usedFallback && cat.fallbackPlural ? cat.fallbackPlural : cat.plural;
+      updateNearbyPoiStatus(
+        pois.length === 0
+          ? `No ${pluralLabel} found within ${radiusLabel}.`
+          : `Found ${pois.length} ${pluralLabel} within ${radiusLabel} — click any pin.`,
+        false
+      );
+
+      if (pois.length > 0) {
+        const bounds = map.getBounds();
+        const anyInView = pois.some((p) => bounds.contains([p.lat, p.lng]));
+        if (!anyInView) {
+          const poiBounds = L.latLngBounds([[lat, lng], ...pois.map((p) => [p.lat, p.lng])]);
+          map.fitBounds(poiBounds.pad(0.18), { maxZoom: 14 });
+        }
+      }
+    } finally {
+      if (reqId === overpassRequestId) {
+        setNearbyControlsDisabled(false);
+      }
+    }
+  }
+
+  if (el.btnClearOverpass) {
+    el.btnClearOverpass.addEventListener('click', clearOverpassPois);
+  }
+
+  setUnitSystem(state.unitSystem, { persist: false });
   loadGpxLibrary();
 
   // ==================== SAVE GPX MODAL & EXPORT ====================
@@ -3588,8 +5383,8 @@
     el.saveSummaryPts.textContent = poiCount > 0
       ? `${track.waypoints.length} track pts, ${poiCount} wpt${poiCount === 1 ? '' : 's'}`
       : `${track.waypoints.length} waypoints`;
-    el.saveSummaryDist.textContent = `${stats.distanceKm.toFixed(2)} km`;
-    el.saveSummaryElev.textContent = `+${stats.elevGain}m / -${stats.elevLoss}m`;
+    el.saveSummaryDist.textContent = formatDistance(stats.distanceMeters, 2);
+    el.saveSummaryElev.textContent = `+${formatElevation(stats.elevGain)} / -${formatElevation(stats.elevLoss)}`;
 
     el.saveModal.classList.remove('hidden');
   });

@@ -547,6 +547,55 @@ body {
   padding: 11px;
 }
 
+.unit-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.unit-toggle-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.unit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.unit-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.unit-toggle-btn:hover:not(.active) {
+  color: var(--text-main);
+}
+
+.unit-toggle-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
 .track-name-row {
   display: flex;
   align-items: center;
@@ -626,6 +675,100 @@ body {
   line-height: 1.35;
 }
 
+/* Climb & Ride Time Strip + Route Options */
+.climb-time-strip {
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.climb-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.climb-time-item strong {
+  color: var(--text-main);
+  font-family: var(--font-mono);
+}
+
+.speed-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.71rem;
+  color: var(--text-muted);
+}
+
+#riding-speed-input {
+  width: 44px;
+  padding: 2px 4px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-align: center;
+  outline: none;
+}
+
+#riding-speed-input:focus {
+  border-color: var(--primary);
+}
+
+.climb-summary-text {
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  line-height: 1.35;
+}
+
+.telemetry-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.telemetry-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.compact-select {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  color: var(--text-main);
+  padding: 3px 6px;
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  outline: none;
+}
+
+.compact-select:focus {
+  border-color: var(--primary);
+}
+
 /* Elevation Canvas Profile */
 .elev-profile-wrap {
   margin-top: 10px;
@@ -680,6 +823,58 @@ body {
 
 #elevation-canvas.hidden {
   display: none;
+}
+
+.elev-gradient-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.elev-gradient-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.grad-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* Multi-Day Trip Summary Bar */
+.trip-summary-bar {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trip-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-main);
+}
+
+.trip-summary-stats {
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  line-height: 1.4;
 }
 
 /* Track List */
@@ -848,8 +1043,15 @@ body {
   gap: 6px;
 }
 
+.gpx-library-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+
 .gpx-library-link {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   background: var(--bg-dark);
   border: 1px solid var(--border-color);
   border-radius: 7px;
@@ -864,6 +1066,32 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.gpx-library-share-btn {
+  flex-shrink: 0;
+  width: 32px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.gpx-library-share-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.gpx-library-share-btn.copied {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .gpx-library-link:hover:not(:disabled) {
@@ -922,6 +1150,185 @@ body {
   font-size: 0.75rem;
   color: var(--danger);
   line-height: 1.4;
+}
+
+/* Single-Point Nearby POIs (OSM Overpass) */
+.section-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nearby-poi-section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.nearby-poi-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+
+.nearby-poi-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.nearby-poi-header-row .nearby-poi-label {
+  margin-bottom: 0;
+}
+
+.nearby-radius-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.nearby-radius-select {
+  width: auto;
+  min-width: 78px;
+}
+
+.nearby-cat-select {
+  width: 100%;
+  display: block;
+}
+
+.nearby-cat-select:disabled,
+.nearby-radius-select:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.nearby-poi-status {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.nearby-poi-status.error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Overpass POI Map Badges & Distance Markers */
+.overpass-poi-marker {
+  background: transparent;
+  border: none;
+}
+
+.overpass-poi-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease;
+}
+
+.overpass-poi-badge:hover {
+  transform: scale(1.16);
+}
+
+.dist-marker-icon {
+  background: transparent;
+  border: none;
+}
+
+.dist-marker-pill {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--bg-floating);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+/* Ephemeral Elevation Profile Hover Map Marker */
+.elev-hover-map-icon {
+  background: transparent;
+  border: none;
+  pointer-events: none;
+}
+
+.elev-hover-pin-wrap {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.elev-hover-pulse {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #0ea5e9;
+  background: rgba(14, 165, 233, 0.2);
+  animation: elevHoverPulse 1.3s ease-out infinite;
+}
+
+.elev-hover-dot {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: #0ea5e9;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.elev-hover-callout {
+  position: absolute;
+  left: 0;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--bg-floating);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes elevHoverPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
 }
 
 /* Point Inspector */
@@ -1710,7 +2117,10 @@ a.external-map-btn {
   .leaflet-overlay-pane svg,
   .leaflet-overlay-pane path,
   .wp-marker,
-  .gpx-wpt-marker {
+  .gpx-wpt-marker,
+  .overpass-poi-marker,
+  .overpass-poi-badge,
+  .dist-marker-pill {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
