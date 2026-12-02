@@ -7,6 +7,25 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+01 Dec 2026
+================================================================================
+
+Prompt:
+  When I click a point that is a waypoint on a track / route. Give the option
+  to create a waypoint there.
+[10:19 UTC] Allow Creating GPX <wpt> Waypoints from Track Points & Segments
+  Files   : app.js, mem maps notes.txt
+  Details :
+  - Added a "+ Add GPX Waypoint (<wpt>)" action button to the track waypoint
+    popup (openWaypointActionPopup), the Clicked Point Inspector when inspecting
+    a track waypoint (inspectSelectedWaypoint), and the track segment popup in
+    Explore Mode (openSegmentInsertPopup).
+  - Pre-populates the Add GPX Waypoint modal with the clicked point's exact
+    coordinates, elevation (if available), reverse-geocoded place name (when
+    opened from the inspector), and owning track selected by default.
+
+
+================================================================================
 29 Nov 2026
 ================================================================================
 

@@ -1648,6 +1648,9 @@
         <button type="button" class="popup-btn accent" id="popup-split-track-btn">
           &#9986; Split Track Here
         </button>
+        <button type="button" class="popup-btn accent" id="popup-seg-add-gpx-wpt-btn">
+          + Add GPX Waypoint (&lt;wpt&gt;)
+        </button>
         ${buildExternalMapLinksHtml(clickLatLng.lat, clickLatLng.lng)}
       </div>
     `;
@@ -1686,6 +1689,21 @@
       map.closePopup(popup);
       await splitTrackAtSegment(track, segIndex, clickLatLng);
     });
+
+    const addGpxWptBtn = container.querySelector('#popup-seg-add-gpx-wpt-btn');
+    if (addGpxWptBtn) {
+      addGpxWptBtn.addEventListener('click', () => {
+        map.closePopup(popup);
+        openWaypointModal({
+          mode: 'add',
+          trackId: track.id,
+          lat: clickLatLng.lat,
+          lng: clickLatLng.lng,
+          ele: null,
+          name: ''
+        });
+      });
+    }
   }
 
   /**
@@ -1747,6 +1765,9 @@
             &#9986; Split Track Here (${escapeHtml(wpName)})
           </button>
         ` : ''}
+        <button type="button" class="popup-btn accent" id="popup-wp-add-gpx-wpt-btn">
+          + Add GPX Waypoint (&lt;wpt&gt;)
+        </button>
         <button type="button" class="popup-btn danger" id="popup-delete-wp-btn">
           Delete ${escapeHtml(wpName)}
         </button>
@@ -1780,6 +1801,21 @@
       splitWpBtn.addEventListener('click', async () => {
         map.closePopup(popup);
         await splitTrackAtWaypoint(track, index);
+      });
+    }
+
+    const addGpxWptBtn = container.querySelector('#popup-wp-add-gpx-wpt-btn');
+    if (addGpxWptBtn) {
+      addGpxWptBtn.addEventListener('click', () => {
+        map.closePopup(popup);
+        openWaypointModal({
+          mode: 'add',
+          trackId: track.id,
+          lat: wp.lat,
+          lng: wp.lng,
+          ele: typeof wp.ele === 'number' && !isNaN(wp.ele) ? wp.ele : null,
+          name: ''
+        });
       });
     }
 
@@ -2250,14 +2286,33 @@
         <span class="inspector-val" id="insp-from-end" data-dist-m="${distInfo.fromEndMeters}">${distInfo.fromEndText}</span>
       </div>
       <div class="inspector-address" id="insp-addr">Looking up OSM place info...</div>
-      ${buildExternalMapLinksHtml(wp.lat, wp.lng)}
+      <div class="popup-actions">
+        <button type="button" class="popup-btn accent" id="insp-add-wpt-btn">+ Add GPX Waypoint (&lt;wpt&gt;)</button>
+        ${buildExternalMapLinksHtml(wp.lat, wp.lng)}
+      </div>
       ${buildNearbyPoiSectionHtml()}
     `;
     wireNearbyPoiButtons(el.pointInspector, wp.lat, wp.lng);
 
+    let resolvedPlaceName = '';
+    const inspAddWptBtn = el.pointInspector.querySelector('#insp-add-wpt-btn');
+    if (inspAddWptBtn) {
+      inspAddWptBtn.addEventListener('click', () => {
+        openWaypointModal({
+          mode: 'add',
+          trackId: track.id,
+          lat: wp.lat,
+          lng: wp.lng,
+          ele: typeof wp.ele === 'number' && !isNaN(wp.ele) ? wp.ele : null,
+          name: resolvedPlaceName
+        });
+      });
+    }
+
     const placeData = await reverseGeocodeNominatim(wp.lat, wp.lng);
     if (state.inspectorRequestId !== reqId) return;
 
+    resolvedPlaceName = placeData?.name || '';
     const placeName = placeData?.display_name || 'Open area / Unnamed location';
     const category = placeData?.type ? `${placeData.class || ''}: ${placeData.type}`.replace(/^:\s*/, '') : '';
     const inspAddrEl = document.getElementById('insp-addr');
@@ -3089,17 +3144,17 @@
 
     const unitOpts = isImperial()
       ? [
-          { value: 'off', label: 'Off' },
-          { value: '1mi', label: '1 mi' },
-          { value: '5mi', label: '5 mi' },
-          { value: '10mi', label: '10 mi' }
-        ]
+        { value: 'off', label: 'Off' },
+        { value: '1mi', label: '1 mi' },
+        { value: '5mi', label: '5 mi' },
+        { value: '10mi', label: '10 mi' }
+      ]
       : [
-          { value: 'off', label: 'Off' },
-          { value: '1km', label: '1 km' },
-          { value: '5km', label: '5 km' },
-          { value: '10km', label: '10 km' }
-        ];
+        { value: 'off', label: 'Off' },
+        { value: '1km', label: '1 km' },
+        { value: '5km', label: '5 km' },
+        { value: '10km', label: '10 km' }
+      ];
 
     const modeMap = isImperial()
       ? { '1km': '1mi', '5km': '5mi', '10km': '10mi' }
@@ -4497,8 +4552,8 @@
       if (!match) continue;
       const btnEl = el.gpxLibraryList
         ? Array.from(el.gpxLibraryList.querySelectorAll('.gpx-library-link')).find(
-            (b) => b.dataset.libPath === match.path
-          ) || null
+          (b) => b.dataset.libPath === match.path
+        ) || null
         : null;
       if (match.type === 'folder') {
         await loadLibraryFolder(match, btnEl);
