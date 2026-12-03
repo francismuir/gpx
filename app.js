@@ -4572,10 +4572,21 @@
       return;
     }
 
+    const chevronSvg = `
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>`;
     const folderSvg = `
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+      </svg>`;
+    const folderOpenSvg = `
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v1"></path>
+        <path d="M4 10h17.5a1.5 1.5 0 0 1 1.45 1.88l-1.54 6A2 2 0 0 1 19.47 19H4a2 2 0 0 1-2-2V6z"></path>
       </svg>`;
     const fileSvg = `
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -4590,37 +4601,74 @@
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
       </svg>`;
 
+    const createFileLibraryRow = (fileItem, { isChild = false } = {}) => {
+      const fileRow = document.createElement('div');
+      fileRow.className = 'gpx-library-row';
+
+      const fileBtn = document.createElement('button');
+      fileBtn.type = 'button';
+      fileBtn.className = `gpx-library-link${isChild ? ' child-link' : ''}`;
+      fileBtn.dataset.libPath = fileItem.path || '';
+      fileBtn.title = `Load GPX file "${fileItem.name}"`;
+      fileBtn.innerHTML = `
+        <span class="gpx-library-icon file">${fileSvg}</span>
+        <span class="gpx-library-label">${escapeHtml(fileItem.name)}</span>
+        <span class="gpx-library-meta"></span>
+      `;
+      fileBtn.addEventListener('click', () => loadLibraryFile(fileItem, fileBtn));
+
+      const fileShareBtn = document.createElement('button');
+      fileShareBtn.type = 'button';
+      fileShareBtn.className = `gpx-library-share-btn${isChild ? ' child-share-btn' : ''}`;
+      fileShareBtn.title = `Copy direct share link for "${fileItem.name}"`;
+      fileShareBtn.setAttribute('aria-label', `Copy direct share link for ${fileItem.name}`);
+      fileShareBtn.innerHTML = linkSvg;
+      fileShareBtn.addEventListener('click', () => copyLibraryShareLink(fileItem, fileShareBtn));
+
+      fileRow.appendChild(fileBtn);
+      fileRow.appendChild(fileShareBtn);
+      return fileRow;
+    };
+
     items.forEach((item) => {
+      const isFolder = item.type === 'folder';
+      if (!isFolder) {
+        el.gpxLibraryList.appendChild(createFileLibraryRow(item, { isChild: false }));
+        return;
+      }
+
+      const group = document.createElement('div');
+      group.className = 'gpx-library-folder-group';
+
       const row = document.createElement('div');
       row.className = 'gpx-library-row';
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = 'gpx-library-folder-toggle';
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.title = `Expand folder "${item.name}"`;
+      toggleBtn.setAttribute('aria-label', `Expand folder ${item.name}`);
+      toggleBtn.innerHTML = `
+        <span class="gpx-library-chevron">${chevronSvg}</span>
+        <span class="gpx-library-icon folder">${folderSvg}</span>
+      `;
 
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'gpx-library-link';
       btn.dataset.libPath = item.path || '';
 
-      const isFolder = item.type === 'folder';
-      const metaText = isFolder && Array.isArray(item.files)
+      const metaText = Array.isArray(item.files)
         ? `${item.files.length} ${item.files.length === 1 ? 'file' : 'files'}`
         : '';
 
-      btn.title = isFolder
-        ? `Load all GPX tracks in folder "${item.name}"`
-        : `Load GPX file "${item.name}"`;
-
+      btn.title = `Load all GPX tracks in folder "${item.name}"`;
       btn.innerHTML = `
-        <span class="gpx-library-icon ${isFolder ? 'folder' : 'file'}">${isFolder ? folderSvg : fileSvg}</span>
         <span class="gpx-library-label">${escapeHtml(item.name)}</span>
         <span class="gpx-library-meta">${escapeHtml(metaText)}</span>
       `;
-
-      btn.addEventListener('click', () => {
-        if (isFolder) {
-          loadLibraryFolder(item, btn);
-        } else {
-          loadLibraryFile(item, btn);
-        }
-      });
+      btn.addEventListener('click', () => loadLibraryFolder(item, btn));
 
       const shareBtn = document.createElement('button');
       shareBtn.type = 'button';
@@ -4630,9 +4678,66 @@
       shareBtn.innerHTML = linkSvg;
       shareBtn.addEventListener('click', () => copyLibraryShareLink(item, shareBtn));
 
+      const childrenEl = document.createElement('div');
+      childrenEl.className = 'gpx-library-children hidden';
+
+      const populateFolderChildren = (files) => {
+        childrenEl.innerHTML = '';
+        if (!files || files.length === 0) {
+          childrenEl.innerHTML = '<p class="empty-state-sm">No .gpx files in this folder.</p>';
+          return;
+        }
+        files.forEach((subFile) => {
+          childrenEl.appendChild(createFileLibraryRow(subFile, { isChild: true }));
+        });
+      };
+
+      let childrenPopulated = false;
+      if (Array.isArray(item.files)) {
+        populateFolderChildren(item.files);
+        childrenPopulated = true;
+      }
+
+      let isExpanded = false;
+      let isResolvingChildren = false;
+      toggleBtn.addEventListener('click', async () => {
+        isExpanded = !isExpanded;
+        toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+        toggleBtn.classList.toggle('expanded', isExpanded);
+        toggleBtn.title = `${isExpanded ? 'Collapse' : 'Expand'} folder "${item.name}"`;
+        toggleBtn.setAttribute('aria-label', `${isExpanded ? 'Collapse' : 'Expand'} folder ${item.name}`);
+
+        const folderIconEl = toggleBtn.querySelector('.gpx-library-icon.folder');
+        if (folderIconEl) {
+          folderIconEl.innerHTML = isExpanded ? folderOpenSvg : folderSvg;
+        }
+        childrenEl.classList.toggle('hidden', !isExpanded);
+
+        if (isExpanded && !childrenPopulated && !isResolvingChildren) {
+          isResolvingChildren = true;
+          childrenEl.innerHTML = '<p class="empty-state-sm">Loading folder contents...</p>';
+          try {
+            const files = await resolveFolderFiles(item);
+            populateFolderChildren(files);
+            childrenPopulated = true;
+            const metaEl = btn.querySelector('.gpx-library-meta');
+            if (metaEl && !btn.classList.contains('loading')) {
+              metaEl.textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'}`;
+            }
+          } catch (_err) {
+            childrenEl.innerHTML = '<p class="gpx-library-error">Could not load folder contents.</p>';
+          } finally {
+            isResolvingChildren = false;
+          }
+        }
+      });
+
+      row.appendChild(toggleBtn);
       row.appendChild(btn);
       row.appendChild(shareBtn);
-      el.gpxLibraryList.appendChild(row);
+      group.appendChild(row);
+      group.appendChild(childrenEl);
+      el.gpxLibraryList.appendChild(group);
     });
   }
 

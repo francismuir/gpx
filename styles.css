@@ -1049,6 +1049,62 @@ body {
   gap: 5px;
 }
 
+.gpx-library-folder-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gpx-library-folder-toggle {
+  flex-shrink: 0;
+  padding: 0 7px;
+  gap: 3px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 7px;
+  color: var(--primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.gpx-library-folder-toggle:hover {
+  background: var(--bg-card);
+  border-color: var(--primary);
+}
+
+.gpx-library-folder-toggle.expanded {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.gpx-library-chevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.gpx-library-folder-toggle.expanded .gpx-library-chevron {
+  transform: rotate(90deg);
+  color: var(--primary);
+}
+
+.gpx-library-children {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 12px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border-subtle);
+}
+
+.gpx-library-children.hidden {
+  display: none;
+}
+
 .gpx-library-link {
   flex: 1;
   min-width: 0;
@@ -1068,6 +1124,12 @@ body {
   transition: background 0.15s, border-color 0.15s, opacity 0.15s;
 }
 
+.gpx-library-link.child-link {
+  padding: 5px 8px;
+  font-size: 0.77rem;
+  font-weight: 500;
+}
+
 .gpx-library-share-btn {
   flex-shrink: 0;
   width: 32px;
@@ -1080,6 +1142,10 @@ body {
   align-items: center;
   justify-content: center;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.gpx-library-share-btn.child-share-btn {
+  width: 28px;
 }
 
 .gpx-library-share-btn:hover {

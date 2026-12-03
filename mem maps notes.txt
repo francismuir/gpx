@@ -7,6 +7,28 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+03 Dec 2026
+================================================================================
+
+Prompt:
+  When there is a folder in the Load tracks box, I would like the option for
+  this to behave like a folder so that I can either open all the files in the
+  folder by clicking on the link or expand the folder by clicking on the folder
+  icon. Then I can open the routes individually rather than all at once.
+[16:11 UTC] Expandable Folders with Individual Track Links in Load tracks
+  Files   : styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added a dedicated folder toggle button (chevron + folder icon) next to each
+    folder row in Load tracks so clicking the folder icon expands/collapses its
+    contents inline.
+  - Clicking the folder name link still loads all .gpx tracks inside the folder
+    at once, while expanding reveals each nested .gpx route with its own load
+    button and direct share-link button.
+  - Lazily resolves folder contents via resolveFolderFiles() if the directory
+    was discovered via Contents API without preloaded child files.
+
+
+================================================================================
 01 Dec 2026
 ================================================================================
 
