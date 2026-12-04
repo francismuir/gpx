@@ -7,6 +7,25 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+04 Dec 2026
+================================================================================
+
+Prompt:
+  At the top of the Tracks box in the left panel. Add a 'close all tracks'
+  option.
+[14:12 UTC] Add "Close all tracks" Option to Tracks Panel Header
+  Files   : index.html, app.js, mem maps notes.txt
+  Details :
+  - Added a "Close all tracks" button (#btn-close-all-tracks) in the Tracks
+    section header in the left sidebar (hidden automatically when no tracks are
+    loaded).
+  - Implemented closeAllTracks() with Undo support to remove all track
+    polylines/markers/waypoints from the map, clear active/hover/inspector
+    selections, and reset telemetry, Trip Totals, Elevation Profile, and GPX
+    XML view.
+
+
+================================================================================
 03 Dec 2026
 ================================================================================
 

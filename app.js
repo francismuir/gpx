@@ -234,6 +234,7 @@
     elevCanvas: document.getElementById('elevation-canvas'),
     elevHoverReadout: document.getElementById('elev-hover-readout'),
     trackCount: document.getElementById('track-count'),
+    btnCloseAllTracks: document.getElementById('btn-close-all-tracks'),
     trackList: document.getElementById('track-list'),
     pointInspector: document.getElementById('point-inspector'),
     btnClearInspector: document.getElementById('btn-clear-inspector'),
@@ -1965,6 +1966,40 @@
     }
   }
 
+  function closeAllTracks() {
+    if (state.tracks.length === 0) return;
+
+    const hasAnyData = state.tracks.some(
+      (t) => t.waypoints.length > 0 || (t.poiWaypoints && t.poiWaypoints.length > 0)
+    );
+    if (hasAnyData) {
+      pushUndoState('close all tracks');
+    }
+
+    state.tracks.forEach((t) => {
+      if (t.polyline) map.removeLayer(t.polyline);
+      if (t.hitPolyline) map.removeLayer(t.hitPolyline);
+      (t.markers || []).forEach((m) => map.removeLayer(m));
+      (t.poiMarkers || []).forEach((m) => map.removeLayer(m));
+    });
+
+    state.tracks = [];
+    state.activeTrackId = null;
+    state.renamingTrackId = null;
+    state.movingWaypoint = null;
+    state.hoveredElevIndex = null;
+
+    if (state.selectedWaypoint || state.selectedPoi) {
+      clearPointInspector();
+    }
+
+    map.closePopup();
+    clearPreviewLine();
+    clearElevationHoverMarker();
+    setMode('idle', null);
+    updateTrackStatsAndUI(null);
+  }
+
   // Rubber-band preview line during creation / extension
   function updatePreviewLine(cursorLatLng) {
     const track = getActiveTrack();
@@ -3343,6 +3378,9 @@
 
   function renderSidebarTrackList() {
     el.trackCount.textContent = String(state.tracks.length);
+    if (el.btnCloseAllTracks) {
+      el.btnCloseAllTracks.classList.toggle('hidden', state.tracks.length === 0);
+    }
     updateTripSummaryUI();
 
     if (state.tracks.length === 0) {
@@ -4955,6 +4993,10 @@
       const visibleTracks = state.tracks.filter((t) => t.visible !== false);
       fitMultipleTracksBounds(visibleTracks);
     });
+  }
+
+  if (el.btnCloseAllTracks) {
+    el.btnCloseAllTracks.addEventListener('click', closeAllTracks);
   }
 
   // ==================== NEARBY CYCLING POIs (OSM NOMINATIM) ====================
