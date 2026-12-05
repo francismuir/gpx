@@ -7,6 +7,46 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+05 Dec 2026
+================================================================================
+
+Prompt:
+  When I click on locate me and I am on a route that is currently active I want
+  the position marker on the Elevation profile for that route to move to my
+  current location as if I had clicked on the elevation profile but without
+  displaying the waypoint popup.
+[12:08 UTC] Sync Active Route Elevation Profile Position Marker on Locate Me
+  Files   : app.js, mem maps notes.txt
+  Details :
+  - Added findClosestPointOnTrack() and syncElevationProfileToLocation() so
+    clicking Locate Me checks proximity to the currently active visible route
+    (threshold 150-350 m scaled with GPS accuracy).
+  - When on the active route, updates state.selectedWaypoint to the nearest
+    track waypoint, redraws the Elevation Profile position marker/readout, and
+    updates Clicked Point Inspector distances without opening the waypoint popup
+    or entering Edit Mode.
+
+--------------------------------------------------------------------------------
+
+Prompt:
+  I would like the click once option but I do not want it to keep locating. I
+  click the locate button and the app locates me on the map. It immediately
+  stops locating until I click the button again so there is no toggle, just a
+  locate me button.
+[11:59 UTC] Add One-Shot "Locate Me" Button on Map
+  Files   : styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added a one-shot Locate Me button (#btn-locate-me) below the top-right
+    map zoom controls using navigator.geolocation.getCurrentPosition() (no
+    continuous watchPosition tracking or toggle state).
+  - Displays the user's current position with a blue dot + translucent accuracy
+    circle and flies to the location; clicking the dot shows coordinates,
+    accuracy distance, "+ Add GPX Waypoint (<wpt>)", and "Hide location".
+  - Added non-blocking map toast notices (.map-toast) for HTTPS requirements,
+    denied permissions, timeouts, or unavailable fixes.
+
+
+================================================================================
 04 Dec 2026
 ================================================================================
 

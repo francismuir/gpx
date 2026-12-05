@@ -42,6 +42,8 @@
     distanceMarkerLayer: null,
     overpassPoiLayer: null,
     overpassPois: [],
+    userLocationLayer: null,
+    isLocatingUser: false,
     nearbyPoiCategory: '',
     nearbyPoiRadiusIdx: 0,
     wptModalContext: null,
@@ -58,6 +60,7 @@
   });
 
   L.control.zoom({ position: 'topright' }).addTo(map);
+  createLocateControl().addTo(map);
   updateMapScaleControl();
 
   // Base Layers
@@ -98,10 +101,11 @@
   // Start with standard OSM layer
   baseLayers.osm.addTo(map);
 
-  // Overlay layer groups for gradient route, distance markers, and Overpass POIs
+  // Overlay layer groups for gradient route, distance markers, Overpass POIs, and user location
   state.gradientLineLayer = L.layerGroup().addTo(map);
   state.distanceMarkerLayer = L.layerGroup().addTo(map);
   state.overpassPoiLayer = L.layerGroup().addTo(map);
+  state.userLocationLayer = L.layerGroup().addTo(map);
 
   // Switchable Overlays
   const overlayLayers = {
@@ -552,6 +556,304 @@
       imperial: isImperial(),
       position: 'bottomright'
     }).addTo(map);
+  }
+
+  let mapToastTimer = null;
+
+  function showMapToast(message, { isError = false, durationMs = 4500 } = {}) {
+    const wrapper = document.querySelector('.map-wrapper');
+    if (!wrapper) return;
+
+    let toastEl = wrapper.querySelector('.map-toast');
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'map-toast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      wrapper.appendChild(toastEl);
+    }
+
+    toastEl.textContent = message;
+    toastEl.classList.toggle('error', Boolean(isError));
+    toastEl.classList.remove('hidden');
+
+    if (mapToastTimer !== null) {
+      clearTimeout(mapToastTimer);
+    }
+    mapToastTimer = setTimeout(() => {
+      toastEl.classList.add('hidden');
+      mapToastTimer = null;
+    }, durationMs);
+  }
+
+  function clearUserLocation() {
+    if (state.userLocationLayer) {
+      state.userLocationLayer.clearLayers();
+    }
+    map.closePopup();
+  }
+
+  function renderUserLocation(lat, lng, accuracy) {
+    if (!state.userLocationLayer) return;
+    state.userLocationLayer.clearLayers();
+
+    if (typeof accuracy === 'number' && !isNaN(accuracy) && accuracy > 0) {
+      L.circle([lat, lng], {
+        radius: accuracy,
+        color: '#2563eb',
+        weight: 1.5,
+        opacity: 0.45,
+        fillColor: '#3b82f6',
+        fillOpacity: 0.14,
+        interactive: false
+      }).addTo(state.userLocationLayer);
+    }
+
+    const icon = L.divIcon({
+      className: 'user-location-icon',
+      html: '<div class="user-location-pin"><span class="user-location-ring"></span><span class="user-location-dot"></span></div>',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+      popupAnchor: [0, -10]
+    });
+
+    const marker = L.marker([lat, lng], {
+      icon,
+      zIndexOffset: 900,
+      title: 'Your location'
+    }).addTo(state.userLocationLayer);
+
+    marker.on('click', () => {
+      suppressMapClickThisTick();
+    });
+
+    const formattedCoords = formatLatLon5(lat, lng);
+    const accuracyText =
+      typeof accuracy === 'number' && !isNaN(accuracy) && accuracy > 0
+        ? `Accuracy: ~${formatShortDistance(accuracy)}`
+        : '';
+
+    const popupEl = document.createElement('div');
+    popupEl.innerHTML = `
+      <div class="popup-title">
+        <span>Your Location</span>
+      </div>
+      <div class="popup-coords">
+        <div class="coords-row">
+          <span>${formattedCoords}</span>
+          <button type="button" class="copy-coords-btn" data-lat="${lat}" data-lng="${lng}" title="Copy coordinates">Copy</button>
+        </div>
+        ${accuracyText ? `<div style="margin-top:3px;">${escapeHtml(accuracyText)}</div>` : ''}
+      </div>
+      <div class="popup-actions">
+        <button type="button" class="popup-btn accent" id="popup-loc-add-wpt">+ Add GPX Waypoint (&lt;wpt&gt;)</button>
+        <button type="button" class="popup-btn" id="popup-loc-hide-btn">Hide location</button>
+        ${buildExternalMapLinksHtml(lat, lng)}
+      </div>
+    `;
+
+    const addWptBtn = popupEl.querySelector('#popup-loc-add-wpt');
+    if (addWptBtn) {
+      addWptBtn.addEventListener('click', () => {
+        map.closePopup();
+        openWaypointModal({
+          mode: 'add',
+          lat,
+          lng,
+          ele: null,
+          name: 'My Location'
+        });
+      });
+    }
+
+    const hideBtn = popupEl.querySelector('#popup-loc-hide-btn');
+    if (hideBtn) {
+      hideBtn.addEventListener('click', clearUserLocation);
+    }
+
+    marker.bindPopup(popupEl);
+  }
+
+  function findClosestPointOnTrack(waypoints, lat, lng) {
+    if (!Array.isArray(waypoints) || waypoints.length === 0) return null;
+    if (waypoints.length === 1) {
+      return {
+        distMeters: haversineDistanceMeters(lat, lng, waypoints[0].lat, waypoints[0].lng),
+        waypointIndex: 0
+      };
+    }
+
+    const cosLat = Math.max(0.15, Math.cos((lat * Math.PI) / 180));
+    const metersPerDegLat = 111320;
+    const metersPerDegLng = 111320 * cosLat;
+    const px = 0;
+    const py = 0;
+
+    let bestDistMeters = Infinity;
+    let bestWaypointIndex = 0;
+
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const a = waypoints[i];
+      const b = waypoints[i + 1];
+      const ax = (a.lng - lng) * metersPerDegLng;
+      const ay = (a.lat - lat) * metersPerDegLat;
+      const bx = (b.lng - lng) * metersPerDegLng;
+      const by = (b.lat - lat) * metersPerDegLat;
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+
+      let t = 0;
+      if (lenSq > 0) {
+        t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+      }
+
+      const projX = ax + t * dx;
+      const projY = ay + t * dy;
+      const dist = Math.hypot(projX - px, projY - py);
+      if (dist < bestDistMeters) {
+        bestDistMeters = dist;
+        bestWaypointIndex = t < 0.5 ? i : i + 1;
+      }
+    }
+
+    return {
+      distMeters: bestDistMeters,
+      waypointIndex: bestWaypointIndex
+    };
+  }
+
+  function syncElevationProfileToLocation(lat, lng, accuracy) {
+    const activeTrack = getActiveTrack();
+    if (!activeTrack || activeTrack.visible === false || !Array.isArray(activeTrack.waypoints) || activeTrack.waypoints.length === 0) {
+      return false;
+    }
+
+    const closest = findClosestPointOnTrack(activeTrack.waypoints, lat, lng);
+    if (!closest) return false;
+
+    const acc = typeof accuracy === 'number' && !isNaN(accuracy) && accuracy > 0 ? accuracy : 0;
+    const thresholdMeters = Math.min(350, Math.max(150, acc + 100));
+    if (closest.distMeters > thresholdMeters) {
+      return false;
+    }
+
+    const prevWpTrackId = state.selectedWaypoint?.trackId || null;
+    const prevPoiTrackId = state.selectedPoi?.trackId || null;
+    state.selectedPoi = null;
+    state.selectedWaypoint = { trackId: activeTrack.id, index: closest.waypointIndex };
+
+    map.closePopup();
+
+    if (prevWpTrackId && prevWpTrackId !== activeTrack.id) {
+      const prevT = getTrackById(prevWpTrackId);
+      if (prevT) renderTrackOnMap(prevT);
+    }
+    if (prevPoiTrackId && prevPoiTrackId !== activeTrack.id && prevPoiTrackId !== prevWpTrackId) {
+      const prevPoiT = getTrackById(prevPoiTrackId);
+      if (prevPoiT) renderTrackOnMap(prevPoiT);
+    }
+
+    renderTrackOnMap(activeTrack);
+    drawElevationProfile(activeTrack);
+    inspectSelectedWaypoint(activeTrack, closest.waypointIndex);
+    return true;
+  }
+
+  function locateUserOnce(btnEl) {
+    if (state.isLocatingUser) return;
+
+    if (!navigator.geolocation) {
+      showMapToast('Geolocation is not supported by this browser.', { isError: true });
+      return;
+    }
+
+    if (window.isSecureContext === false) {
+      showMapToast('Location requires HTTPS (works on GitHub Pages or localhost).', { isError: true });
+      return;
+    }
+
+    state.isLocatingUser = true;
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.classList.add('locating');
+    }
+
+    const finishLocating = () => {
+      state.isLocatingUser = false;
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.classList.remove('locating');
+      }
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        finishLocating();
+        const lat = pos?.coords?.latitude;
+        const lng = pos?.coords?.longitude;
+        const accuracy = pos?.coords?.accuracy;
+        if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) {
+          showMapToast('Could not read coordinates from your device.', { isError: true });
+          return;
+        }
+        renderUserLocation(lat, lng, accuracy);
+        syncElevationProfileToLocation(lat, lng, accuracy);
+        const targetZoom = Math.max(
+          map.getZoom(),
+          accuracy <= 100 ? 15 : accuracy <= 500 ? 14 : 13
+        );
+        map.flyTo([lat, lng], targetZoom, { duration: 0.75 });
+      },
+      (err) => {
+        finishLocating();
+        let msg = 'Could not determine your current location.';
+        if (err) {
+          if (err.code === 1) {
+            msg = 'Location access denied. Allow location permission in your browser settings.';
+          } else if (err.code === 2) {
+            msg = 'Current position is unavailable right now.';
+          } else if (err.code === 3) {
+            msg = 'Location request timed out. Try again or step into clearer sky.';
+          }
+        }
+        showMapToast(msg, { isError: true });
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0
+      }
+    );
+  }
+
+  function createLocateControl() {
+    const LocateControl = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd() {
+        const container = L.DomUtil.create('div', 'leaflet-bar leaflet-control leaflet-locate-control');
+        const btn = L.DomUtil.create('button', 'leaflet-locate-btn', container);
+        btn.type = 'button';
+        btn.id = 'btn-locate-me';
+        btn.title = 'Locate me on the map';
+        btn.setAttribute('aria-label', 'Locate me on the map');
+        btn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+          </svg>
+        `;
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.disableScrollPropagation(container);
+        btn.addEventListener('click', () => locateUserOnce(btn));
+        return container;
+      }
+    });
+    return new LocateControl();
   }
 
   /**
