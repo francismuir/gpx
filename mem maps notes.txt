@@ -11,6 +11,20 @@ Order      : Newest changes first (automatically updated with each change)
 ================================================================================
 
 Prompt:
+  I see you are automatically pushing to github. Is that a one off or will you
+  do that in future. I am happy for you to do it in future as it saves me one
+  more job.
+[12:14 UTC] Enable Automatic Commit & Push to GitHub Rule in AGENTS.md
+  Files   : AGENTS.md, mem maps notes.txt
+  Details :
+  - Added an "Automatic Commit & Push to GitHub" rule to AGENTS.md so verified
+    application and configuration changes (plus updated mem maps notes.txt)
+    are automatically staged, committed, and pushed to origin/main unless
+    asked to keep changes local.
+
+--------------------------------------------------------------------------------
+
+Prompt:
   When I click on locate me and I am on a route that is currently active I want
   the position marker on the Elevation profile for that route to move to my
   current location as if I had clicked on the elevation profile but without

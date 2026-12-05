@@ -11,4 +11,11 @@ Whenever you make any code, UI, styling, or configuration change to this applica
    - Timestamp in `[HH:MM UTC]` format (from the current metadata time) and a concise title.
    - `Files   :` listing the modified files.
    - `Details :` with short bullet points describing what changed and how it behaves.
-4. When the user asks to commit/push changes to GitHub, include `mem maps notes.txt` in the commit alongside the code changes.
+4. Include `mem maps notes.txt` in the commit alongside the code changes.
+
+## Automatic Commit & Push to GitHub
+
+Whenever you make and verify any code, UI, styling, or configuration change to this application (and after updating `mem maps notes.txt`):
+
+1. **Automatically stage, commit, and push to GitHub (`origin main`)** in the same turn without waiting to be asked — unless the user explicitly asks to keep changes local or hold off on pushing.
+2. Only stage the modified application files (and `mem maps notes.txt`); never stage or push unrelated untracked personal files or credentials.
