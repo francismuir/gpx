@@ -19,6 +19,13 @@
     <sym>Viewpoint</sym>
     <type>Viewpoint</type>
   </wpt>
+  <wpt lat="28.198940" lon="-16.673400">
+    <ele>2193.6</ele>
+    <name>El Retamar</name>
+    <desc>Highest point</desc>
+    <sym>Viewpoint</sym>
+    <type>Viewpoint</type>
+  </wpt>
   <trk>
     <name>10_Teide_70_3176</name>
     <trkseg>
