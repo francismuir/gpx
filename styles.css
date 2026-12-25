@@ -1398,6 +1398,53 @@ body {
 }
 
 /* Point Inspector */
+.goto-coords-form {
+  margin-bottom: 8px;
+  padding: 8px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.goto-coords-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.goto-coords-input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.goto-coords-submit {
+  flex-shrink: 0;
+  padding: 5px 11px;
+}
+
+.goto-coords-error {
+  margin-top: 5px;
+  font-size: 0.72rem;
+  color: var(--danger);
+  line-height: 1.35;
+}
+
+.search-result-coord-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: var(--primary);
+  font-size: 0.66rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
 .inspector-box {
   background: var(--bg-dark);
   border: 1px solid var(--border-color);

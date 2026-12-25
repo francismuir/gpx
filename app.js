@@ -241,6 +241,10 @@
     btnCloseAllTracks: document.getElementById('btn-close-all-tracks'),
     trackList: document.getElementById('track-list'),
     pointInspector: document.getElementById('point-inspector'),
+    btnGotoCoords: document.getElementById('btn-goto-coords'),
+    gotoCoordsForm: document.getElementById('goto-coords-form'),
+    gotoCoordsInput: document.getElementById('goto-coords-input'),
+    gotoCoordsError: document.getElementById('goto-coords-error'),
     btnClearInspector: document.getElementById('btn-clear-inspector'),
     cursorCoords: document.getElementById('cursor-coords'),
     copyCursorCoordsBtn: document.getElementById('copy-cursor-coords-btn'),
@@ -3227,6 +3231,201 @@
     clearPointInspector();
   });
 
+  // ==================== COORDINATE PARSING & LOOKUP ====================
+  function parseDmsComponent(token) {
+    if (!token) return null;
+    const raw = token.trim();
+    if (!raw) return null;
+
+    const match = raw.match(
+      /^([NSEW])?\s*([+-]?)(\d+(?:\.\d+)?)(?:\s*[°d]\s*(?:(\d+(?:\.\d+)?)\s*['m]\s*(?:(\d+(?:\.\d+)?)\s*["s]?\s*)?)?|\s+(\d+(?:\.\d+)?)(?:\s+(\d+(?:\.\d+)?))?\s*)?([NSEW])?$/i
+    );
+    if (!match) return null;
+
+    const prefixDir = match[1] ? match[1].toUpperCase() : '';
+    const signStr = match[2] || '';
+    const deg = parseFloat(match[3]);
+    const min = match[4] !== undefined ? parseFloat(match[4]) : match[6] !== undefined ? parseFloat(match[6]) : 0;
+    const sec = match[5] !== undefined ? parseFloat(match[5]) : match[7] !== undefined ? parseFloat(match[7]) : 0;
+    const suffixDir = match[8] ? match[8].toUpperCase() : '';
+
+    if (prefixDir && suffixDir) return null;
+    const dir = prefixDir || suffixDir || null;
+    if (isNaN(deg) || isNaN(min) || isNaN(sec)) return null;
+    if (min < 0 || min >= 60 || sec < 0 || sec >= 60) return null;
+
+    let value = deg + min / 60 + sec / 3600;
+    if (signStr === '-' || dir === 'S' || dir === 'W') {
+      value = -Math.abs(value);
+    }
+
+    return {
+      value,
+      dir,
+      hasHint: Boolean(dir || signStr || /[°'"]/.test(raw) || raw.includes('.'))
+    };
+  }
+
+  function validateLatLngPair(lat, lng) {
+    if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    return { lat, lng };
+  }
+
+  function parseCoordinatesInput(rawInput) {
+    if (typeof rawInput !== 'string') return null;
+    let text = rawInput
+      .trim()
+      .replace(/[′’]/g, "'")
+      .replace(/[″”]/g, '"')
+      .replace(/[˚º]/g, '°')
+      .replace(/[−–]/g, '-');
+    if (!text) return null;
+
+    // 1. Google Maps @lat,lng URL fragment
+    let m = text.match(/@(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+    if (m) return validateLatLngPair(parseFloat(m[1]), parseFloat(m[2]));
+
+    // 2. Query parameter (?q=lat,lng, &ll=lat,lng, &destination=lat,lng)
+    m = text.match(/[?&](?:q|ll|destination)=(-?\d+(?:\.\d+)?)(?:%2C|,)\s*(-?\d+(?:\.\d+)?)/i);
+    if (m) return validateLatLngPair(parseFloat(m[1]), parseFloat(m[2]));
+
+    // 3. OpenStreetMap #map=zoom/lat/lng
+    m = text.match(/#map=\d+(?:\.\d+)?\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)/i);
+    if (m) return validateLatLngPair(parseFloat(m[1]), parseFloat(m[2]));
+
+    // 4. geo:lat,lng URI
+    m = text.match(/^geo:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i);
+    if (m) return validateLatLngPair(parseFloat(m[1]), parseFloat(m[2]));
+
+    // Strip optional lat:/lon:/lng: labels
+    const cleaned = text
+      .replace(/\b(?:lat(?:itude)?|lon(?:gitude)?|lng)\s*[:=]\s*/gi, '')
+      .trim();
+
+    // 5. Explicit hemisphere DMS / DDM / decimal pair (supports lat/lon or lon/lat order)
+    const dirTokenRe =
+      /(?:[NSEW]\s*[+-]?\d+(?:\.\d+)?(?:\s*[°d]\s*(?:\d+(?:\.\d+)?\s*['m]\s*(?:\d+(?:\.\d+)?\s*["s]?)?)?|\s+\d+(?:\.\d+)?(?:\s+\d+(?:\.\d+)?)?)?|[+-]?\d+(?:\.\d+)?(?:\s*[°d]\s*(?:\d+(?:\.\d+)?\s*['m]\s*(?:\d+(?:\.\d+)?\s*["s]?)?)?|\s+\d+(?:\.\d+)?(?:\s+\d+(?:\.\d+)?)?)?\s*[NSEW])/gi;
+    const dirTokens = cleaned.match(dirTokenRe);
+    if (dirTokens && dirTokens.length === 2) {
+      const leftover = cleaned.replace(dirTokenRe, '').replace(/[,;\s/]+/g, '');
+      if (leftover === '') {
+        const a = parseDmsComponent(dirTokens[0]);
+        const b = parseDmsComponent(dirTokens[1]);
+        if (a && b && a.dir && b.dir) {
+          const aIsLat = a.dir === 'N' || a.dir === 'S';
+          const bIsLat = b.dir === 'N' || b.dir === 'S';
+          if (aIsLat !== bIsLat) {
+            return aIsLat
+              ? validateLatLngPair(a.value, b.value)
+              : validateLatLngPair(b.value, a.value);
+          }
+        }
+      }
+    }
+
+    // 6. Standard decimal / DMS pair separated by comma, semicolon, or whitespace
+    let parts = null;
+    let hasExplicitSep = false;
+    if (/[,;]/.test(cleaned)) {
+      parts = cleaned.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+      hasExplicitSep = true;
+    } else {
+      parts = cleaned.split(/\s+/).filter(Boolean);
+    }
+
+    if (parts && parts.length === 2) {
+      const a = parseDmsComponent(parts[0]);
+      const b = parseDmsComponent(parts[1]);
+      if (a && b && !a.dir && !b.dir && (hasExplicitSep || a.hasHint || b.hasHint)) {
+        return validateLatLngPair(a.value, b.value);
+      }
+    }
+
+    // 7. Degree-formatted pair without comma/hemisphere (e.g. 53°28'37" -3°01'30")
+    m = cleaned.match(
+      /^([+-]?\d+(?:\.\d+)?\s*[°d](?:\s*\d+(?:\.\d+)?\s*['m](?:\s*\d+(?:\.\d+)?\s*["s]?)?)?)\s+([+-]?\d+(?:\.\d+)?\s*[°d](?:\s*\d+(?:\.\d+)?\s*['m](?:\s*\d+(?:\.\d+)?\s*["s]?)?)?)$/i
+    );
+    if (m) {
+      const a = parseDmsComponent(m[1]);
+      const b = parseDmsComponent(m[2]);
+      if (a && b) return validateLatLngPair(a.value, b.value);
+    }
+
+    return null;
+  }
+
+  function goToCoordinates(lat, lng) {
+    el.searchResults.classList.add('hidden');
+    const targetZoom = Math.max(map.getZoom(), 15);
+    map.flyTo([lat, lng], targetZoom, { duration: 0.9 });
+    inspectMapPoint(lat, lng);
+  }
+
+  function renderCoordinateSearchResult(coords) {
+    const formatted = formatLatLon5(coords.lat, coords.lng);
+    el.searchResults.innerHTML = '';
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="search-result-title">Go to ${escapeHtml(formatted)}<span class="search-result-coord-badge">Coordinates</span></span>
+      <span class="search-result-sub">Jump map to these exact coordinates and inspect elevation &amp; nearby POIs</span>
+    `;
+    li.addEventListener('click', () => {
+      goToCoordinates(coords.lat, coords.lng);
+    });
+    el.searchResults.appendChild(li);
+    el.searchResults.classList.remove('hidden');
+  }
+
+  if (el.btnGotoCoords && el.gotoCoordsForm) {
+    el.btnGotoCoords.addEventListener('click', () => {
+      const willShow = el.gotoCoordsForm.classList.contains('hidden');
+      el.gotoCoordsForm.classList.toggle('hidden', !willShow);
+      if (el.gotoCoordsError) {
+        el.gotoCoordsError.textContent = '';
+        el.gotoCoordsError.classList.add('hidden');
+      }
+      if (willShow && el.gotoCoordsInput) {
+        el.gotoCoordsInput.focus();
+        el.gotoCoordsInput.select();
+      }
+    });
+
+    el.gotoCoordsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = el.gotoCoordsInput ? el.gotoCoordsInput.value : '';
+      const coords = parseCoordinatesInput(raw);
+      if (!coords) {
+        if (el.gotoCoordsError) {
+          el.gotoCoordsError.textContent = "Enter valid coordinates, e.g. 53.477, -3.025 or 53°28'N 3°01'W.";
+          el.gotoCoordsError.classList.remove('hidden');
+        }
+        return;
+      }
+      if (el.gotoCoordsError) {
+        el.gotoCoordsError.textContent = '';
+        el.gotoCoordsError.classList.add('hidden');
+      }
+      el.gotoCoordsForm.classList.add('hidden');
+      goToCoordinates(coords.lat, coords.lng);
+    });
+
+    if (el.gotoCoordsInput) {
+      el.gotoCoordsInput.addEventListener('input', () => {
+        if (el.gotoCoordsError) {
+          el.gotoCoordsError.textContent = '';
+          el.gotoCoordsError.classList.add('hidden');
+        }
+      });
+      el.gotoCoordsInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          el.gotoCoordsForm.classList.add('hidden');
+        }
+      });
+    }
+  }
+
   // ==================== SEARCH PLACES & POIs (NOMINATIM) ====================
   let searchDebounceTimer = null;
 
@@ -3240,6 +3439,12 @@
       return;
     }
 
+    const coords = parseCoordinatesInput(q);
+    if (coords) {
+      renderCoordinateSearchResult(coords);
+      return;
+    }
+
     searchDebounceTimer = setTimeout(() => {
       performPlaceSearch(q);
     }, 320);
@@ -3250,6 +3455,11 @@
       e.preventDefault();
       clearTimeout(searchDebounceTimer);
       const q = el.searchInput.value.trim();
+      const coords = parseCoordinatesInput(q);
+      if (coords) {
+        goToCoordinates(coords.lat, coords.lng);
+        return;
+      }
       if (q.length >= 2) performPlaceSearch(q);
     }
   });
@@ -3271,6 +3481,12 @@
   });
 
   async function performPlaceSearch(query) {
+    const coords = parseCoordinatesInput(query);
+    if (coords) {
+      renderCoordinateSearchResult(coords);
+      return;
+    }
+
     try {
       const bounds = map.getBounds();
       const viewbox = `${bounds.getWest()},${bounds.getNorth()},${bounds.getEast()},${bounds.getSouth()}`;

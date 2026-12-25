@@ -7,6 +7,27 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+25 Dec 2026
+================================================================================
+
+Prompt:
+  I want an option to locate somewhere on the map using their coordinates.
+[09:20 UTC] Add Coordinate Lookup via Search Bar & "Go to coords" Panel
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added parseCoordinatesInput() supporting decimal degrees, N/S/E/W compass
+    pairs (in either lat/lon or lon/lat order), DMS/DDM formats, Google Maps
+    @lat,lng / ?q= / ?ll= / destination= links, OpenStreetMap #map= links, and
+    geo: URIs with full range validation.
+  - Integrated instant coordinate matching directly in the top Search bar
+    (jumps straight to the point on Enter or click without calling Nominatim).
+  - Added a collapsible "Go to coords" inline form in the Clicked Point
+    Inspector header with validation feedback that flies to the coordinates and
+    opens the inspector/popup so you can start a track, add a <wpt>, or search
+    nearby POIs immediately.
+
+
+================================================================================
 05 Dec 2026
 ================================================================================
 

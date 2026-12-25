@@ -49,7 +49,7 @@
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
-          <input type="text" id="place-search-input" placeholder="Search places, peaks, postcodes, or POIs..."
+          <input type="text" id="place-search-input" placeholder="Search places, postcodes, or coordinates (e.g. 53.477, -3.025)..."
             autocomplete="off" />
           <button id="search-clear-btn" class="search-clear hidden" title="Clear search">&times;</button>
         </div>
@@ -244,10 +244,20 @@
           <div class="section-header">
             <h2>Clicked Point Inspector</h2>
             <div class="section-header-actions">
+              <button id="btn-goto-coords" class="link-btn" type="button" title="Locate a point by latitude and longitude">Go to coords</button>
               <button id="btn-clear-overpass" class="link-btn hidden" type="button" title="Clear OSM POI markers from map">Clear POIs</button>
               <button id="btn-clear-inspector" class="link-btn hidden" type="button">Clear</button>
             </div>
           </div>
+          <form id="goto-coords-form" class="goto-coords-form hidden" novalidate>
+            <div class="goto-coords-row">
+              <input type="text" id="goto-coords-input" class="text-input goto-coords-input"
+                placeholder="53.477, -3.025 or 53°28'N 3°01'W" autocomplete="off"
+                aria-label="Coordinates (latitude and longitude)" />
+              <button type="submit" class="btn btn-sm btn-primary goto-coords-submit">Go</button>
+            </div>
+            <div id="goto-coords-error" class="goto-coords-error hidden" role="alert"></div>
+          </form>
           <div id="point-inspector" class="inspector-box">
             <p class="empty-state-sm">Click any point on the map (when not drawing) to inspect its coordinates,
               elevation, address, or find nearby shops, food, water, bike shops, and camping.</p>
