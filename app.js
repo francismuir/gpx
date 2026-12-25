@@ -1928,12 +1928,133 @@
   }
 
   /**
+   * Returns true if the track forms a closed (or nearly closed) circular route.
+   */
+  function isCircularTrack(track) {
+    if (!track || !Array.isArray(track.waypoints) || track.waypoints.length < 3) {
+      return false;
+    }
+    const wps = track.waypoints;
+    const stats = computeTrackStats(wps);
+    if (!stats || stats.distanceMeters < 200) return false;
+    const first = wps[0];
+    const last = wps[wps.length - 1];
+    const gapMeters = haversineDistanceMeters(first.lat, first.lng, last.lat, last.lng);
+    const thresholdMeters = Math.min(500, Math.max(150, stats.distanceMeters * 0.05));
+    return gapMeters <= thresholdMeters;
+  }
+
+  function canStartCircularRouteAtWaypoint(track, index) {
+    if (!isCircularTrack(track)) return false;
+    const wps = track.waypoints;
+    if (index <= 0 || index >= wps.length) return false;
+    if (index === wps.length - 1) {
+      const gap = haversineDistanceMeters(wps[0].lat, wps[0].lng, wps[index].lat, wps[index].lng);
+      if (gap <= 10) return false;
+    }
+    return true;
+  }
+
+  function rotateCircularTrackAtWaypoint(track, startIndex) {
+    if (!canStartCircularRouteAtWaypoint(track, startIndex)) return false;
+
+    pushUndoState('change route start');
+
+    const wps = track.waypoints;
+    const first = wps[0];
+    const last = wps[wps.length - 1];
+    const isCoincidentSeam = haversineDistanceMeters(first.lat, first.lng, last.lat, last.lng) <= 10;
+
+    const tail = wps.slice(startIndex, isCoincidentSeam ? wps.length - 1 : wps.length);
+    const head = wps.slice(0, startIndex);
+    const startWp = wps[startIndex];
+    const closingStart = {
+      lat: startWp.lat,
+      lng: startWp.lng,
+      ele: typeof startWp.ele === 'number' && !isNaN(startWp.ele) ? startWp.ele : null,
+      name: ''
+    };
+
+    track.waypoints = [...tail, ...head, closingStart];
+    renumberTrackWaypoints(track);
+
+    state.selectedPoi = null;
+    state.selectedWaypoint = { trackId: track.id, index: 0 };
+    state.activeTrackId = track.id;
+
+    renderTrackOnMap(track);
+    updateTrackStatsAndUI(track.id, true);
+    inspectSelectedWaypoint(track, 0);
+    showMapToast(`Route "${track.name}" now starts at WP0001.`);
+    return true;
+  }
+
+  async function rotateCircularTrackAtSegment(track, segIndex, clickLatLng) {
+    if (!isCircularTrack(track)) return false;
+    const wps = track.waypoints;
+    if (segIndex < 0 || segIndex >= wps.length - 1) return false;
+
+    pushUndoState('change route start');
+
+    const wpA = wps[segIndex];
+    const wpB = wps[segIndex + 1];
+    let estEle = null;
+    if (
+      typeof wpA.ele === 'number' && !isNaN(wpA.ele) &&
+      typeof wpB.ele === 'number' && !isNaN(wpB.ele)
+    ) {
+      const segLen = haversineDistanceMeters(wpA.lat, wpA.lng, wpB.lat, wpB.lng);
+      const distA = haversineDistanceMeters(wpA.lat, wpA.lng, clickLatLng.lat, clickLatLng.lng);
+      const frac = segLen > 0 ? Math.max(0, Math.min(1, distA / segLen)) : 0;
+      estEle = Math.round((wpA.ele + (wpB.ele - wpA.ele) * frac) * 10) / 10;
+    }
+
+    const first = wps[0];
+    const last = wps[wps.length - 1];
+    const isCoincidentSeam = haversineDistanceMeters(first.lat, first.lng, last.lat, last.lng) <= 10;
+
+    const newStart = {
+      lat: clickLatLng.lat,
+      lng: clickLatLng.lng,
+      ele: estEle,
+      name: ''
+    };
+    const newEnd = {
+      lat: clickLatLng.lat,
+      lng: clickLatLng.lng,
+      ele: estEle,
+      name: ''
+    };
+
+    const tail = wps.slice(segIndex + 1, isCoincidentSeam ? wps.length - 1 : wps.length);
+    const head = wps.slice(0, segIndex + 1);
+
+    track.waypoints = [newStart, ...tail, ...head, newEnd];
+    renumberTrackWaypoints(track);
+
+    state.selectedPoi = null;
+    state.selectedWaypoint = { trackId: track.id, index: 0 };
+    state.activeTrackId = track.id;
+
+    renderTrackOnMap(track);
+    updateTrackStatsAndUI(track.id, true);
+    inspectSelectedWaypoint(track, 0);
+    showMapToast(`Route "${track.name}" now starts at WP0001.`);
+
+    if (estEle === null) {
+      await fetchElevationsForWaypoints([newStart, newEnd], track.id);
+    }
+    return true;
+  }
+
+  /**
    * Opens popup when clicking on a line segment between two waypoints when not in edit mode (Requirement 2)
    */
   function openSegmentInsertPopup(track, segIndex, clickLatLng) {
     const formattedCoords = formatLatLon5(clickLatLng.lat, clickLatLng.lng);
     const wpFrom = formatWaypointName(segIndex + 1);
     const wpTo = formatWaypointName(segIndex + 2);
+    const canStartHere = isCircularTrack(track);
     const container = document.createElement('div');
     container.innerHTML = `
       <div class="popup-title">
@@ -1949,6 +2070,11 @@
         Track: <strong>${escapeHtml(track.name)}</strong>
       </div>
       <div class="popup-actions">
+        ${canStartHere ? `
+          <button type="button" class="popup-btn primary" id="popup-seg-start-here-btn">
+            &#8635; Start Route Here (WP0001)
+          </button>
+        ` : ''}
         <button type="button" class="popup-btn primary" id="popup-insert-between-btn">
           + Insert Waypoint Here (${wpFrom} &ndash; ${wpTo})
         </button>
@@ -1966,6 +2092,14 @@
       .setLatLng(clickLatLng)
       .setContent(container)
       .openOn(map);
+
+    const startHereBtn = container.querySelector('#popup-seg-start-here-btn');
+    if (startHereBtn) {
+      startHereBtn.addEventListener('click', async () => {
+        map.closePopup(popup);
+        await rotateCircularTrackAtSegment(track, segIndex, clickLatLng);
+      });
+    }
 
     const insertBtn = container.querySelector('#popup-insert-between-btn');
     insertBtn.addEventListener('click', async () => {
@@ -2026,6 +2160,7 @@
     const isFirst = index === 0;
     const isLast = index === track.waypoints.length - 1;
     const canSplitHere = !isFirst && !isLast;
+    const canStartHere = canStartCircularRouteAtWaypoint(track, index);
     const total = track.waypoints.length;
     const wpName = wp.name || formatWaypointName(index + 1);
 
@@ -2067,6 +2202,11 @@
             + Add Waypoint After ${escapeHtml(wpName)} &rarr;
           </button>
         ` : ''}
+        ${canStartHere ? `
+          <button type="button" class="popup-btn primary" id="popup-wp-start-here-btn">
+            &#8635; Start Route Here (WP0001)
+          </button>
+        ` : ''}
         ${canSplitHere ? `
           <button type="button" class="popup-btn accent" id="popup-split-wp-btn">
             &#9986; Split Track Here (${escapeHtml(wpName)})
@@ -2100,6 +2240,14 @@
       addAfterBtn.addEventListener('click', () => {
         map.closePopup(popup);
         setMode('extending_after', track.id);
+      });
+    }
+
+    const startHereBtn = container.querySelector('#popup-wp-start-here-btn');
+    if (startHereBtn) {
+      startHereBtn.addEventListener('click', () => {
+        map.closePopup(popup);
+        rotateCircularTrackAtWaypoint(track, index);
       });
     }
 
@@ -2609,6 +2757,7 @@
     const elevText = hasEle ? formatElevation(wp.ele) : 'Fetching...';
     const elevAttr = hasEle ? String(wp.ele) : '';
     const distInfo = computeWaypointTrackDistances(track.waypoints, index);
+    const canStartHere = canStartCircularRouteAtWaypoint(track, index);
 
     el.pointInspector.innerHTML = `
       <div class="inspector-grid">
@@ -2628,12 +2777,23 @@
       </div>
       <div class="inspector-address" id="insp-addr">Looking up OSM place info...</div>
       <div class="popup-actions">
+        ${canStartHere ? `
+          <button type="button" class="popup-btn primary" id="insp-start-route-here-btn">&#8635; Start Route Here (WP0001)</button>
+        ` : ''}
         <button type="button" class="popup-btn accent" id="insp-add-wpt-btn">+ Add GPX Waypoint (&lt;wpt&gt;)</button>
         ${buildExternalMapLinksHtml(wp.lat, wp.lng)}
       </div>
       ${buildNearbyPoiSectionHtml()}
     `;
     wireNearbyPoiButtons(el.pointInspector, wp.lat, wp.lng);
+
+    const inspStartHereBtn = el.pointInspector.querySelector('#insp-start-route-here-btn');
+    if (inspStartHereBtn) {
+      inspStartHereBtn.addEventListener('click', () => {
+        map.closePopup();
+        rotateCircularTrackAtWaypoint(track, index);
+      });
+    }
 
     let resolvedPlaceName = '';
     const inspAddWptBtn = el.pointInspector.querySelector('#insp-add-wpt-btn');

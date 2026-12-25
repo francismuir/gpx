@@ -11,6 +11,33 @@ Order      : Newest changes first (automatically updated with each change)
 ================================================================================
 
 Prompt:
+  I want to be able to click on a point on a circular route and have an option
+  to make the route start there. This will:
+  1. split the route at that point
+  2. name that point WP0001
+  3. renumber all other points
+  4. join the route up where it originally started with where it originally ended
+  5. if the route is not circular then do not offer the choice to start the
+     route at the selected point.
+[14:19 UTC] Allow Restarting Circular Routes at Any Selected Point
+  Files   : app.js, mem maps notes.txt
+  Details :
+  - Added isCircularTrack() and canStartCircularRouteAtWaypoint() to detect
+    closed or nearly closed loops (minimum 200 m length; start/end gap within
+    min(500 m, max(150 m, 5% of track length))).
+  - Added rotateCircularTrackAtWaypoint() and rotateCircularTrackAtSegment()
+    with Undo support to make the clicked waypoint or segment point WP0001,
+    join the original end to the original start (avoiding duplicate seam
+    points), close the loop back at the new start, and renumber all points
+    sequentially.
+  - Added "Start Route Here (WP0001)" only for circular routes in the track
+    segment popup, waypoint popup, and Clicked Point Inspector (hidden for
+    non-circular routes and when the clicked point is already WP0001 or its
+    coincident end).
+
+--------------------------------------------------------------------------------
+
+Prompt:
   I want an option to locate somewhere on the map using their coordinates.
 [09:20 UTC] Add Coordinate Lookup via Search Bar & "Go to coords" Panel
   Files   : index.html, styles.css, app.js, mem maps notes.txt
