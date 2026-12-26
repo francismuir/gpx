@@ -1,0 +1,2075 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GPX Builder" xmlns="http://www.topografix.com/GPX/1/1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd">
+  <wpt lat="28.083070" lon="-16.726060">
+    <ele>82.2</ele>
+    <name>28.08307, -16.72606</name>
+    <desc>Accommodation in Tenerife</desc>
+    <sym>Lodging</sym>
+    <type>Lodging</type>
+  </wpt>
+  <wpt lat="28.210420" lon="-16.781520">
+    <ele>574.0</ele>
+    <name>Guía de Isora</name>
+    <sym>Waypoint</sym>
+    <type>Waypoint</type>
+  </wpt>
+  <wpt lat="28.183970" lon="-16.813010">
+    <ele>26.5</ele>
+    <name>Playa San Juan</name>
+    <sym>Waypoint</sym>
+    <type>Waypoint</type>
+  </wpt>
+  <trk>
+    <name>07_Guía_de_Isora_43_1502</name>
+    <trkseg>
+      <trkpt lat="28.082776" lon="-16.726207">
+        <ele>35.0</ele>
+        <name>WP0001</name>
+      </trkpt>
+      <trkpt lat="28.082734" lon="-16.726867">
+        <ele>71.4</ele>
+        <name>WP0002</name>
+      </trkpt>
+      <trkpt lat="28.082578" lon="-16.727044">
+        <ele>68.6</ele>
+        <name>WP0003</name>
+      </trkpt>
+      <trkpt lat="28.082232" lon="-16.727135">
+        <ele>67.5</ele>
+        <name>WP0004</name>
+      </trkpt>
+      <trkpt lat="28.081877" lon="-16.727902">
+        <ele>58.5</ele>
+        <name>WP0005</name>
+      </trkpt>
+      <trkpt lat="28.081182" lon="-16.728734">
+        <ele>53.5</ele>
+        <name>WP0006</name>
+      </trkpt>
+      <trkpt lat="28.081110" lon="-16.729050">
+        <ele>53.0</ele>
+        <name>WP0007</name>
+      </trkpt>
+      <trkpt lat="28.085800" lon="-16.728560">
+        <ele>53.5</ele>
+        <name>WP0008</name>
+      </trkpt>
+      <trkpt lat="28.086410" lon="-16.727430">
+        <ele>65.7</ele>
+        <name>WP0009</name>
+      </trkpt>
+      <trkpt lat="28.086930" lon="-16.728570">
+        <ele>54.5</ele>
+        <name>WP0010</name>
+      </trkpt>
+      <trkpt lat="28.088760" lon="-16.728510">
+        <ele>52.5</ele>
+        <name>WP0011</name>
+      </trkpt>
+      <trkpt lat="28.090700" lon="-16.728950">
+        <ele>60.2</ele>
+        <name>WP0012</name>
+      </trkpt>
+      <trkpt lat="28.092040" lon="-16.729150">
+        <ele>65.8</ele>
+        <name>WP0013</name>
+      </trkpt>
+      <trkpt lat="28.092430" lon="-16.729050">
+        <ele>66.7</ele>
+        <name>WP0014</name>
+      </trkpt>
+      <trkpt lat="28.092650" lon="-16.729250">
+        <ele>67.1</ele>
+        <name>WP0015</name>
+      </trkpt>
+      <trkpt lat="28.101390" lon="-16.730650">
+        <ele>108.1</ele>
+        <name>WP0016</name>
+      </trkpt>
+      <trkpt lat="28.102700" lon="-16.730370">
+        <ele>108.3</ele>
+        <name>WP0017</name>
+      </trkpt>
+      <trkpt lat="28.103410" lon="-16.730750">
+        <ele>108.9</ele>
+        <name>WP0018</name>
+      </trkpt>
+      <trkpt lat="28.103470" lon="-16.730940">
+        <ele>108.9</ele>
+        <name>WP0019</name>
+      </trkpt>
+      <trkpt lat="28.103140" lon="-16.732310">
+        <ele>109.4</ele>
+        <name>WP0020</name>
+      </trkpt>
+      <trkpt lat="28.104090" lon="-16.733530">
+        <ele>121.0</ele>
+        <name>WP0021</name>
+      </trkpt>
+      <trkpt lat="28.104830" lon="-16.733340">
+        <ele>126.3</ele>
+        <name>WP0022</name>
+      </trkpt>
+      <trkpt lat="28.105390" lon="-16.732870">
+        <ele>128.1</ele>
+        <name>WP0023</name>
+      </trkpt>
+      <trkpt lat="28.106160" lon="-16.732620">
+        <ele>127.2</ele>
+        <name>WP0024</name>
+      </trkpt>
+      <trkpt lat="28.106650" lon="-16.732640">
+        <ele>123.9</ele>
+        <name>WP0025</name>
+      </trkpt>
+      <trkpt lat="28.107400" lon="-16.733170">
+        <ele>116.7</ele>
+        <name>WP0026</name>
+      </trkpt>
+      <trkpt lat="28.107460" lon="-16.733470">
+        <ele>115.6</ele>
+        <name>WP0027</name>
+      </trkpt>
+      <trkpt lat="28.107230" lon="-16.734660">
+        <ele>121.3</ele>
+        <name>WP0028</name>
+      </trkpt>
+      <trkpt lat="28.107590" lon="-16.735070">
+        <ele>124.6</ele>
+        <name>WP0029</name>
+      </trkpt>
+      <trkpt lat="28.108070" lon="-16.735070">
+        <ele>128.7</ele>
+        <name>WP0030</name>
+      </trkpt>
+      <trkpt lat="28.109130" lon="-16.734390">
+        <ele>138.1</ele>
+        <name>WP0031</name>
+      </trkpt>
+      <trkpt lat="28.109740" lon="-16.734360">
+        <ele>141.0</ele>
+        <name>WP0032</name>
+      </trkpt>
+      <trkpt lat="28.112010" lon="-16.734870">
+        <ele>157.4</ele>
+        <name>WP0033</name>
+      </trkpt>
+      <trkpt lat="28.113280" lon="-16.735980">
+        <ele>174.4</ele>
+        <name>WP0034</name>
+      </trkpt>
+      <trkpt lat="28.114110" lon="-16.734840">
+        <ele>173.6</ele>
+        <name>WP0035</name>
+      </trkpt>
+      <trkpt lat="28.114410" lon="-16.734870">
+        <ele>174.2</ele>
+        <name>WP0036</name>
+      </trkpt>
+      <trkpt lat="28.114760" lon="-16.735520">
+        <ele>177.7</ele>
+        <name>WP0037</name>
+      </trkpt>
+      <trkpt lat="28.117270" lon="-16.737020">
+        <ele>182.7</ele>
+        <name>WP0038</name>
+      </trkpt>
+      <trkpt lat="28.119630" lon="-16.738320">
+        <ele>196.7</ele>
+        <name>WP0039</name>
+      </trkpt>
+      <trkpt lat="28.120330" lon="-16.738530">
+        <ele>200.3</ele>
+        <name>WP0040</name>
+      </trkpt>
+      <trkpt lat="28.120630" lon="-16.738330">
+        <ele>201.7</ele>
+        <name>WP0041</name>
+      </trkpt>
+      <trkpt lat="28.122340" lon="-16.739440">
+        <ele>211.3</ele>
+        <name>WP0042</name>
+      </trkpt>
+      <trkpt lat="28.123120" lon="-16.740220">
+        <ele>216.9</ele>
+        <name>WP0043</name>
+      </trkpt>
+      <trkpt lat="28.125070" lon="-16.741600">
+        <ele>231.2</ele>
+        <name>WP0044</name>
+      </trkpt>
+      <trkpt lat="28.125540" lon="-16.741590">
+        <ele>235.2</ele>
+        <name>WP0045</name>
+      </trkpt>
+      <trkpt lat="28.125850" lon="-16.741240">
+        <ele>238.4</ele>
+        <name>WP0046</name>
+      </trkpt>
+      <trkpt lat="28.125320" lon="-16.739800">
+        <ele>235.4</ele>
+        <name>WP0047</name>
+      </trkpt>
+      <trkpt lat="28.127380" lon="-16.739050">
+        <ele>253.6</ele>
+        <name>WP0048</name>
+      </trkpt>
+      <trkpt lat="28.127460" lon="-16.740120">
+        <ele>251.1</ele>
+        <name>WP0049</name>
+      </trkpt>
+      <trkpt lat="28.127310" lon="-16.740310">
+        <ele>251.1</ele>
+        <name>WP0050</name>
+      </trkpt>
+      <trkpt lat="28.127160" lon="-16.740230">
+        <ele>251.0</ele>
+        <name>WP0051</name>
+      </trkpt>
+      <trkpt lat="28.126880" lon="-16.739170">
+        <ele>248.5</ele>
+        <name>WP0052</name>
+      </trkpt>
+      <trkpt lat="28.125320" lon="-16.739800">
+        <ele>235.1</ele>
+        <name>WP0053</name>
+      </trkpt>
+      <trkpt lat="28.125850" lon="-16.741240">
+        <ele>238.2</ele>
+        <name>WP0054</name>
+      </trkpt>
+      <trkpt lat="28.127790" lon="-16.743120">
+        <ele>240.3</ele>
+        <name>WP0055</name>
+      </trkpt>
+      <trkpt lat="28.127580" lon="-16.743870">
+        <ele>233.3</ele>
+        <name>WP0056</name>
+      </trkpt>
+      <trkpt lat="28.127740" lon="-16.744340">
+        <ele>234.6</ele>
+        <name>WP0057</name>
+      </trkpt>
+      <trkpt lat="28.127160" lon="-16.745060">
+        <ele>229.0</ele>
+        <name>WP0058</name>
+      </trkpt>
+      <trkpt lat="28.126120" lon="-16.748790">
+        <ele>212.6</ele>
+        <name>WP0059</name>
+      </trkpt>
+      <trkpt lat="28.126630" lon="-16.751180">
+        <ele>193.3</ele>
+        <name>WP0060</name>
+      </trkpt>
+      <trkpt lat="28.127470" lon="-16.752210">
+        <ele>182.2</ele>
+        <name>WP0061</name>
+      </trkpt>
+      <trkpt lat="28.127660" lon="-16.752670">
+        <ele>179.4</ele>
+        <name>WP0062</name>
+      </trkpt>
+      <trkpt lat="28.127450" lon="-16.754770">
+        <ele>173.6</ele>
+        <name>WP0063</name>
+      </trkpt>
+      <trkpt lat="28.128000" lon="-16.755930">
+        <ele>167.9</ele>
+        <name>WP0064</name>
+      </trkpt>
+      <trkpt lat="28.128130" lon="-16.757390">
+        <ele>163.2</ele>
+        <name>WP0065</name>
+      </trkpt>
+      <trkpt lat="28.129280" lon="-16.760330">
+        <ele>151.0</ele>
+        <name>WP0066</name>
+      </trkpt>
+      <trkpt lat="28.131340" lon="-16.763120">
+        <ele>145.3</ele>
+        <name>WP0067</name>
+      </trkpt>
+      <trkpt lat="28.132140" lon="-16.763790">
+        <ele>145.0</ele>
+        <name>WP0068</name>
+      </trkpt>
+      <trkpt lat="28.132330" lon="-16.763790">
+        <ele>145.1</ele>
+        <name>WP0069</name>
+      </trkpt>
+      <trkpt lat="28.132350" lon="-16.763970">
+        <ele>145.1</ele>
+        <name>WP0070</name>
+      </trkpt>
+      <trkpt lat="28.134020" lon="-16.765350">
+        <ele>142.9</ele>
+        <name>WP0071</name>
+      </trkpt>
+      <trkpt lat="28.134280" lon="-16.765740">
+        <ele>140.4</ele>
+        <name>WP0072</name>
+      </trkpt>
+      <trkpt lat="28.134160" lon="-16.767790">
+        <ele>136.6</ele>
+        <name>WP0073</name>
+      </trkpt>
+      <trkpt lat="28.134830" lon="-16.768710">
+        <ele>133.9</ele>
+        <name>WP0074</name>
+      </trkpt>
+      <trkpt lat="28.134940" lon="-16.769210">
+        <ele>133.5</ele>
+        <name>WP0075</name>
+      </trkpt>
+      <trkpt lat="28.133900" lon="-16.772840">
+        <ele>115.6</ele>
+        <name>WP0076</name>
+      </trkpt>
+      <trkpt lat="28.133980" lon="-16.773060">
+        <ele>115.4</ele>
+        <name>WP0077</name>
+      </trkpt>
+      <trkpt lat="28.133810" lon="-16.773160">
+        <ele>113.4</ele>
+        <name>WP0078</name>
+      </trkpt>
+      <trkpt lat="28.133630" lon="-16.773680">
+        <ele>110.5</ele>
+        <name>WP0079</name>
+      </trkpt>
+      <trkpt lat="28.133550" lon="-16.774870">
+        <ele>102.0</ele>
+        <name>WP0080</name>
+      </trkpt>
+      <trkpt lat="28.135930" lon="-16.779350">
+        <ele>89.7</ele>
+        <name>WP0081</name>
+      </trkpt>
+      <trkpt lat="28.137170" lon="-16.781240">
+        <ele>93.0</ele>
+        <name>WP0082</name>
+      </trkpt>
+      <trkpt lat="28.137560" lon="-16.781620">
+        <ele>90.8</ele>
+        <name>WP0083</name>
+      </trkpt>
+      <trkpt lat="28.139570" lon="-16.782710">
+        <ele>78.9</ele>
+        <name>WP0084</name>
+      </trkpt>
+      <trkpt lat="28.139900" lon="-16.783190">
+        <ele>77.5</ele>
+        <name>WP0085</name>
+      </trkpt>
+      <trkpt lat="28.140800" lon="-16.785340">
+        <ele>65.1</ele>
+        <name>WP0086</name>
+      </trkpt>
+      <trkpt lat="28.150530" lon="-16.794200">
+        <ele>86.6</ele>
+        <name>WP0087</name>
+      </trkpt>
+      <trkpt lat="28.150980" lon="-16.794270">
+        <ele>86.3</ele>
+        <name>WP0088</name>
+      </trkpt>
+      <trkpt lat="28.152960" lon="-16.793890">
+        <ele>88.5</ele>
+        <name>WP0089</name>
+      </trkpt>
+      <trkpt lat="28.153310" lon="-16.794080">
+        <ele>89.1</ele>
+        <name>WP0090</name>
+      </trkpt>
+      <trkpt lat="28.154510" lon="-16.795380">
+        <ele>92.7</ele>
+        <name>WP0091</name>
+      </trkpt>
+      <trkpt lat="28.154870" lon="-16.795490">
+        <ele>92.0</ele>
+        <name>WP0092</name>
+      </trkpt>
+      <trkpt lat="28.157670" lon="-16.794950">
+        <ele>82.0</ele>
+        <name>WP0093</name>
+      </trkpt>
+      <trkpt lat="28.159100" lon="-16.794950">
+        <ele>76.5</ele>
+        <name>WP0094</name>
+      </trkpt>
+      <trkpt lat="28.159320" lon="-16.795660">
+        <ele>74.9</ele>
+        <name>WP0095</name>
+      </trkpt>
+      <trkpt lat="28.159300" lon="-16.798660">
+        <ele>92.0</ele>
+        <name>WP0096</name>
+      </trkpt>
+      <trkpt lat="28.159770" lon="-16.799180">
+        <ele>92.3</ele>
+        <name>WP0097</name>
+      </trkpt>
+      <trkpt lat="28.169850" lon="-16.797810">
+        <ele>104.3</ele>
+        <name>WP0098</name>
+      </trkpt>
+      <trkpt lat="28.173270" lon="-16.798300">
+        <ele>103.2</ele>
+        <name>WP0099</name>
+      </trkpt>
+      <trkpt lat="28.174230" lon="-16.797740">
+        <ele>95.1</ele>
+        <name>WP0100</name>
+      </trkpt>
+      <trkpt lat="28.174540" lon="-16.797800">
+        <ele>95.6</ele>
+        <name>WP0101</name>
+      </trkpt>
+      <trkpt lat="28.174720" lon="-16.798140">
+        <ele>97.4</ele>
+        <name>WP0102</name>
+      </trkpt>
+      <trkpt lat="28.174750" lon="-16.799810">
+        <ele>102.4</ele>
+        <name>WP0103</name>
+      </trkpt>
+      <trkpt lat="28.175560" lon="-16.800740">
+        <ele>96.6</ele>
+        <name>WP0104</name>
+      </trkpt>
+      <trkpt lat="28.175720" lon="-16.801420">
+        <ele>89.6</ele>
+        <name>WP0105</name>
+      </trkpt>
+      <trkpt lat="28.176200" lon="-16.802150">
+        <ele>83.3</ele>
+        <name>WP0106</name>
+      </trkpt>
+      <trkpt lat="28.176920" lon="-16.802690">
+        <ele>80.9</ele>
+        <name>WP0107</name>
+      </trkpt>
+      <trkpt lat="28.176930" lon="-16.802980">
+        <ele>81.5</ele>
+        <name>WP0108</name>
+      </trkpt>
+      <trkpt lat="28.176640" lon="-16.803620">
+        <ele>84.7</ele>
+        <name>WP0109</name>
+      </trkpt>
+      <trkpt lat="28.176880" lon="-16.804120">
+        <ele>87.3</ele>
+        <name>WP0110</name>
+      </trkpt>
+      <trkpt lat="28.177430" lon="-16.804390">
+        <ele>88.8</ele>
+        <name>WP0111</name>
+      </trkpt>
+      <trkpt lat="28.178110" lon="-16.804430">
+        <ele>88.1</ele>
+        <name>WP0112</name>
+      </trkpt>
+      <trkpt lat="28.180910" lon="-16.805520">
+        <ele>75.5</ele>
+        <name>WP0113</name>
+      </trkpt>
+      <trkpt lat="28.181880" lon="-16.805530">
+        <ele>67.5</ele>
+        <name>WP0114</name>
+      </trkpt>
+      <trkpt lat="28.181670" lon="-16.806950">
+        <ele>57.1</ele>
+        <name>WP0115</name>
+      </trkpt>
+      <trkpt lat="28.181710" lon="-16.807580">
+        <ele>54.1</ele>
+        <name>WP0116</name>
+      </trkpt>
+      <trkpt lat="28.182290" lon="-16.811050">
+        <ele>33.0</ele>
+        <name>WP0117</name>
+      </trkpt>
+      <trkpt lat="28.182740" lon="-16.811730">
+        <ele>27.3</ele>
+        <name>WP0118</name>
+      </trkpt>
+      <trkpt lat="28.183660" lon="-16.812390">
+        <ele>25.7</ele>
+        <name>WP0119</name>
+      </trkpt>
+      <trkpt lat="28.183970" lon="-16.813010">
+        <ele>26.5</ele>
+        <name>WP0120</name>
+      </trkpt>
+      <trkpt lat="28.183910" lon="-16.812720">
+        <ele>25.9</ele>
+        <name>WP0121</name>
+      </trkpt>
+      <trkpt lat="28.184280" lon="-16.812990">
+        <ele>27.5</ele>
+        <name>WP0122</name>
+      </trkpt>
+      <trkpt lat="28.184610" lon="-16.812640">
+        <ele>31.3</ele>
+        <name>WP0123</name>
+      </trkpt>
+      <trkpt lat="28.185260" lon="-16.811350">
+        <ele>38.4</ele>
+        <name>WP0124</name>
+      </trkpt>
+      <trkpt lat="28.185140" lon="-16.810600">
+        <ele>41.2</ele>
+        <name>WP0125</name>
+      </trkpt>
+      <trkpt lat="28.185940" lon="-16.809850">
+        <ele>47.6</ele>
+        <name>WP0126</name>
+      </trkpt>
+      <trkpt lat="28.186210" lon="-16.808840">
+        <ele>53.5</ele>
+        <name>WP0127</name>
+      </trkpt>
+      <trkpt lat="28.186030" lon="-16.808440">
+        <ele>56.9</ele>
+        <name>WP0128</name>
+      </trkpt>
+      <trkpt lat="28.186080" lon="-16.807220">
+        <ele>63.1</ele>
+        <name>WP0129</name>
+      </trkpt>
+      <trkpt lat="28.185500" lon="-16.806060">
+        <ele>70.2</ele>
+        <name>WP0130</name>
+      </trkpt>
+      <trkpt lat="28.185750" lon="-16.806000">
+        <ele>73.2</ele>
+        <name>WP0131</name>
+      </trkpt>
+      <trkpt lat="28.186600" lon="-16.806750">
+        <ele>82.0</ele>
+        <name>WP0132</name>
+      </trkpt>
+      <trkpt lat="28.186720" lon="-16.807340">
+        <ele>85.4</ele>
+        <name>WP0133</name>
+      </trkpt>
+      <trkpt lat="28.187040" lon="-16.807660">
+        <ele>88.2</ele>
+        <name>WP0134</name>
+      </trkpt>
+      <trkpt lat="28.187510" lon="-16.807700">
+        <ele>93.0</ele>
+        <name>WP0135</name>
+      </trkpt>
+      <trkpt lat="28.188240" lon="-16.807260">
+        <ele>99.9</ele>
+        <name>WP0136</name>
+      </trkpt>
+      <trkpt lat="28.188220" lon="-16.806970">
+        <ele>101.2</ele>
+        <name>WP0137</name>
+      </trkpt>
+      <trkpt lat="28.187840" lon="-16.806340">
+        <ele>102.2</ele>
+        <name>WP0138</name>
+      </trkpt>
+      <trkpt lat="28.187890" lon="-16.805810">
+        <ele>103.0</ele>
+        <name>WP0139</name>
+      </trkpt>
+      <trkpt lat="28.187120" lon="-16.805780">
+        <ele>108.7</ele>
+        <name>WP0140</name>
+      </trkpt>
+      <trkpt lat="28.186480" lon="-16.804850">
+        <ele>114.8</ele>
+        <name>WP0141</name>
+      </trkpt>
+      <trkpt lat="28.186360" lon="-16.804030">
+        <ele>121.3</ele>
+        <name>WP0142</name>
+      </trkpt>
+      <trkpt lat="28.186600" lon="-16.803110">
+        <ele>127.2</ele>
+        <name>WP0143</name>
+      </trkpt>
+      <trkpt lat="28.187720" lon="-16.802170">
+        <ele>133.9</ele>
+        <name>WP0144</name>
+      </trkpt>
+      <trkpt lat="28.189300" lon="-16.801490">
+        <ele>145.4</ele>
+        <name>WP0145</name>
+      </trkpt>
+      <trkpt lat="28.189670" lon="-16.800990">
+        <ele>150.9</ele>
+        <name>WP0146</name>
+      </trkpt>
+      <trkpt lat="28.189870" lon="-16.799710">
+        <ele>163.3</ele>
+        <name>WP0147</name>
+      </trkpt>
+      <trkpt lat="28.190180" lon="-16.799430">
+        <ele>167.9</ele>
+        <name>WP0148</name>
+      </trkpt>
+      <trkpt lat="28.191770" lon="-16.798870">
+        <ele>176.7</ele>
+        <name>WP0149</name>
+      </trkpt>
+      <trkpt lat="28.191870" lon="-16.799130">
+        <ele>177.7</ele>
+        <name>WP0150</name>
+      </trkpt>
+      <trkpt lat="28.191710" lon="-16.799640">
+        <ele>182.1</ele>
+        <name>WP0151</name>
+      </trkpt>
+      <trkpt lat="28.191780" lon="-16.800180">
+        <ele>185.2</ele>
+        <name>WP0152</name>
+      </trkpt>
+      <trkpt lat="28.191940" lon="-16.800340">
+        <ele>188.5</ele>
+        <name>WP0153</name>
+      </trkpt>
+      <trkpt lat="28.192840" lon="-16.800360">
+        <ele>194.9</ele>
+        <name>WP0154</name>
+      </trkpt>
+      <trkpt lat="28.193000" lon="-16.800210">
+        <ele>194.9</ele>
+        <name>WP0155</name>
+      </trkpt>
+      <trkpt lat="28.193190" lon="-16.799520">
+        <ele>200.4</ele>
+        <name>WP0156</name>
+      </trkpt>
+      <trkpt lat="28.192470" lon="-16.799320">
+        <ele>205.4</ele>
+        <name>WP0157</name>
+      </trkpt>
+      <trkpt lat="28.192700" lon="-16.798680">
+        <ele>210.7</ele>
+        <name>WP0158</name>
+      </trkpt>
+      <trkpt lat="28.192610" lon="-16.797650">
+        <ele>216.6</ele>
+        <name>WP0159</name>
+      </trkpt>
+      <trkpt lat="28.193030" lon="-16.796730">
+        <ele>222.0</ele>
+        <name>WP0160</name>
+      </trkpt>
+      <trkpt lat="28.193230" lon="-16.795860">
+        <ele>226.2</ele>
+        <name>WP0161</name>
+      </trkpt>
+      <trkpt lat="28.194220" lon="-16.795300">
+        <ele>237.0</ele>
+        <name>WP0162</name>
+      </trkpt>
+      <trkpt lat="28.194160" lon="-16.794830">
+        <ele>238.4</ele>
+        <name>WP0163</name>
+      </trkpt>
+      <trkpt lat="28.194330" lon="-16.794080">
+        <ele>243.0</ele>
+        <name>WP0164</name>
+      </trkpt>
+      <trkpt lat="28.194060" lon="-16.793740">
+        <ele>245.0</ele>
+        <name>WP0165</name>
+      </trkpt>
+      <trkpt lat="28.193400" lon="-16.794080">
+        <ele>250.1</ele>
+        <name>WP0166</name>
+      </trkpt>
+      <trkpt lat="28.192910" lon="-16.793790">
+        <ele>255.3</ele>
+        <name>WP0167</name>
+      </trkpt>
+      <trkpt lat="28.193060" lon="-16.793520">
+        <ele>257.4</ele>
+        <name>WP0168</name>
+      </trkpt>
+      <trkpt lat="28.193880" lon="-16.793050">
+        <ele>258.0</ele>
+        <name>WP0169</name>
+      </trkpt>
+      <trkpt lat="28.194370" lon="-16.792990">
+        <ele>262.3</ele>
+        <name>WP0170</name>
+      </trkpt>
+      <trkpt lat="28.195660" lon="-16.793270">
+        <ele>273.9</ele>
+        <name>WP0171</name>
+      </trkpt>
+      <trkpt lat="28.195810" lon="-16.793720">
+        <ele>277.1</ele>
+        <name>WP0172</name>
+      </trkpt>
+      <trkpt lat="28.195670" lon="-16.794920">
+        <ele>284.6</ele>
+        <name>WP0173</name>
+      </trkpt>
+      <trkpt lat="28.195820" lon="-16.795180">
+        <ele>285.7</ele>
+        <name>WP0174</name>
+      </trkpt>
+      <trkpt lat="28.196980" lon="-16.795480">
+        <ele>293.0</ele>
+        <name>WP0175</name>
+      </trkpt>
+      <trkpt lat="28.197580" lon="-16.795470">
+        <ele>297.3</ele>
+        <name>WP0176</name>
+      </trkpt>
+      <trkpt lat="28.198150" lon="-16.795020">
+        <ele>296.6</ele>
+        <name>WP0177</name>
+      </trkpt>
+      <trkpt lat="28.198610" lon="-16.795140">
+        <ele>298.4</ele>
+        <name>WP0178</name>
+      </trkpt>
+      <trkpt lat="28.199110" lon="-16.795020">
+        <ele>302.1</ele>
+        <name>WP0179</name>
+      </trkpt>
+      <trkpt lat="28.199300" lon="-16.795230">
+        <ele>304.3</ele>
+        <name>WP0180</name>
+      </trkpt>
+      <trkpt lat="28.199310" lon="-16.796150">
+        <ele>309.3</ele>
+        <name>WP0181</name>
+      </trkpt>
+      <trkpt lat="28.199480" lon="-16.796320">
+        <ele>311.4</ele>
+        <name>WP0182</name>
+      </trkpt>
+      <trkpt lat="28.200420" lon="-16.796050">
+        <ele>317.9</ele>
+        <name>WP0183</name>
+      </trkpt>
+      <trkpt lat="28.201010" lon="-16.796140">
+        <ele>321.9</ele>
+        <name>WP0184</name>
+      </trkpt>
+      <trkpt lat="28.201370" lon="-16.795780">
+        <ele>325.2</ele>
+        <name>WP0185</name>
+      </trkpt>
+      <trkpt lat="28.201890" lon="-16.795740">
+        <ele>328.6</ele>
+        <name>WP0186</name>
+      </trkpt>
+      <trkpt lat="28.202180" lon="-16.795370">
+        <ele>331.4</ele>
+        <name>WP0187</name>
+      </trkpt>
+      <trkpt lat="28.202360" lon="-16.795350">
+        <ele>331.9</ele>
+        <name>WP0188</name>
+      </trkpt>
+      <trkpt lat="28.203100" lon="-16.795580">
+        <ele>333.7</ele>
+        <name>WP0189</name>
+      </trkpt>
+      <trkpt lat="28.203300" lon="-16.796050">
+        <ele>335.2</ele>
+        <name>WP0190</name>
+      </trkpt>
+      <trkpt lat="28.204900" lon="-16.796300">
+        <ele>344.7</ele>
+        <name>WP0191</name>
+      </trkpt>
+      <trkpt lat="28.205610" lon="-16.795770">
+        <ele>349.9</ele>
+        <name>WP0192</name>
+      </trkpt>
+      <trkpt lat="28.205870" lon="-16.795210">
+        <ele>350.5</ele>
+        <name>WP0193</name>
+      </trkpt>
+      <trkpt lat="28.206370" lon="-16.794750">
+        <ele>351.8</ele>
+        <name>WP0194</name>
+      </trkpt>
+      <trkpt lat="28.207200" lon="-16.795210">
+        <ele>355.1</ele>
+        <name>WP0195</name>
+      </trkpt>
+      <trkpt lat="28.207300" lon="-16.796230">
+        <ele>361.5</ele>
+        <name>WP0196</name>
+      </trkpt>
+      <trkpt lat="28.207580" lon="-16.796220">
+        <ele>364.6</ele>
+        <name>WP0197</name>
+      </trkpt>
+      <trkpt lat="28.207830" lon="-16.795750">
+        <ele>367.0</ele>
+        <name>WP0198</name>
+      </trkpt>
+      <trkpt lat="28.209040" lon="-16.796430">
+        <ele>366.0</ele>
+        <name>WP0199</name>
+      </trkpt>
+      <trkpt lat="28.209300" lon="-16.796260">
+        <ele>367.6</ele>
+        <name>WP0200</name>
+      </trkpt>
+      <trkpt lat="28.209620" lon="-16.795430">
+        <ele>373.0</ele>
+        <name>WP0201</name>
+      </trkpt>
+      <trkpt lat="28.209960" lon="-16.795200">
+        <ele>375.3</ele>
+        <name>WP0202</name>
+      </trkpt>
+      <trkpt lat="28.210320" lon="-16.794660">
+        <ele>378.9</ele>
+        <name>WP0203</name>
+      </trkpt>
+      <trkpt lat="28.210740" lon="-16.794670">
+        <ele>382.5</ele>
+        <name>WP0204</name>
+      </trkpt>
+      <trkpt lat="28.211160" lon="-16.795700">
+        <ele>389.3</ele>
+        <name>WP0205</name>
+      </trkpt>
+      <trkpt lat="28.211580" lon="-16.795930">
+        <ele>392.9</ele>
+        <name>WP0206</name>
+      </trkpt>
+      <trkpt lat="28.212450" lon="-16.795140">
+        <ele>400.7</ele>
+        <name>WP0207</name>
+      </trkpt>
+      <trkpt lat="28.213470" lon="-16.794920">
+        <ele>408.6</ele>
+        <name>WP0208</name>
+      </trkpt>
+      <trkpt lat="28.213780" lon="-16.794660">
+        <ele>413.0</ele>
+        <name>WP0209</name>
+      </trkpt>
+      <trkpt lat="28.214570" lon="-16.794420">
+        <ele>417.7</ele>
+        <name>WP0210</name>
+      </trkpt>
+      <trkpt lat="28.214830" lon="-16.794080">
+        <ele>420.9</ele>
+        <name>WP0211</name>
+      </trkpt>
+      <trkpt lat="28.215370" lon="-16.793790">
+        <ele>425.8</ele>
+        <name>WP0212</name>
+      </trkpt>
+      <trkpt lat="28.215930" lon="-16.793800">
+        <ele>429.3</ele>
+        <name>WP0213</name>
+      </trkpt>
+      <trkpt lat="28.215930" lon="-16.794350">
+        <ele>431.6</ele>
+        <name>WP0214</name>
+      </trkpt>
+      <trkpt lat="28.216060" lon="-16.794550">
+        <ele>432.7</ele>
+        <name>WP0215</name>
+      </trkpt>
+      <trkpt lat="28.216780" lon="-16.794340">
+        <ele>437.5</ele>
+        <name>WP0216</name>
+      </trkpt>
+      <trkpt lat="28.217000" lon="-16.794630">
+        <ele>439.7</ele>
+        <name>WP0217</name>
+      </trkpt>
+      <trkpt lat="28.217340" lon="-16.794750">
+        <ele>442.8</ele>
+        <name>WP0218</name>
+      </trkpt>
+      <trkpt lat="28.218190" lon="-16.794640">
+        <ele>449.1</ele>
+        <name>WP0219</name>
+      </trkpt>
+      <trkpt lat="28.219760" lon="-16.795110">
+        <ele>460.2</ele>
+        <name>WP0220</name>
+      </trkpt>
+      <trkpt lat="28.219820" lon="-16.794760">
+        <ele>461.6</ele>
+        <name>WP0221</name>
+      </trkpt>
+      <trkpt lat="28.219510" lon="-16.794460">
+        <ele>466.7</ele>
+        <name>WP0222</name>
+      </trkpt>
+      <trkpt lat="28.219010" lon="-16.794460">
+        <ele>470.3</ele>
+        <name>WP0223</name>
+      </trkpt>
+      <trkpt lat="28.218750" lon="-16.794160">
+        <ele>474.5</ele>
+        <name>WP0224</name>
+      </trkpt>
+      <trkpt lat="28.218630" lon="-16.793130">
+        <ele>482.4</ele>
+        <name>WP0225</name>
+      </trkpt>
+      <trkpt lat="28.218380" lon="-16.792490">
+        <ele>487.9</ele>
+        <name>WP0226</name>
+      </trkpt>
+      <trkpt lat="28.217800" lon="-16.792450">
+        <ele>492.0</ele>
+        <name>WP0227</name>
+      </trkpt>
+      <trkpt lat="28.217640" lon="-16.792280">
+        <ele>493.8</ele>
+        <name>WP0228</name>
+      </trkpt>
+      <trkpt lat="28.217880" lon="-16.791930">
+        <ele>498.7</ele>
+        <name>WP0229</name>
+      </trkpt>
+      <trkpt lat="28.217940" lon="-16.791300">
+        <ele>500.2</ele>
+        <name>WP0230</name>
+      </trkpt>
+      <trkpt lat="28.218400" lon="-16.791140">
+        <ele>501.1</ele>
+        <name>WP0231</name>
+      </trkpt>
+      <trkpt lat="28.218350" lon="-16.790700">
+        <ele>502.3</ele>
+        <name>WP0232</name>
+      </trkpt>
+      <trkpt lat="28.217200" lon="-16.789590">
+        <ele>511.9</ele>
+        <name>WP0233</name>
+      </trkpt>
+      <trkpt lat="28.216730" lon="-16.788550">
+        <ele>517.3</ele>
+        <name>WP0234</name>
+      </trkpt>
+      <trkpt lat="28.216110" lon="-16.787980">
+        <ele>524.1</ele>
+        <name>WP0235</name>
+      </trkpt>
+      <trkpt lat="28.215900" lon="-16.786950">
+        <ele>530.0</ele>
+        <name>WP0236</name>
+      </trkpt>
+      <trkpt lat="28.215270" lon="-16.785910">
+        <ele>537.9</ele>
+        <name>WP0237</name>
+      </trkpt>
+      <trkpt lat="28.215190" lon="-16.785260">
+        <ele>542.4</ele>
+        <name>WP0238</name>
+      </trkpt>
+      <trkpt lat="28.214630" lon="-16.784700">
+        <ele>550.6</ele>
+        <name>WP0239</name>
+      </trkpt>
+      <trkpt lat="28.214380" lon="-16.783810">
+        <ele>554.4</ele>
+        <name>WP0240</name>
+      </trkpt>
+      <trkpt lat="28.214670" lon="-16.784000">
+        <ele>557.3</ele>
+        <name>WP0241</name>
+      </trkpt>
+      <trkpt lat="28.214710" lon="-16.783440">
+        <ele>567.5</ele>
+        <name>WP0242</name>
+      </trkpt>
+      <trkpt lat="28.215600" lon="-16.782350">
+        <ele>588.1</ele>
+        <name>WP0243</name>
+      </trkpt>
+      <trkpt lat="28.215940" lon="-16.782550">
+        <ele>590.5</ele>
+        <name>WP0244</name>
+      </trkpt>
+      <trkpt lat="28.215600" lon="-16.782350">
+        <ele>586.9</ele>
+        <name>WP0245</name>
+      </trkpt>
+      <trkpt lat="28.214710" lon="-16.783440">
+        <ele>565.9</ele>
+        <name>WP0246</name>
+      </trkpt>
+      <trkpt lat="28.214690" lon="-16.784180">
+        <ele>554.1</ele>
+        <name>WP0247</name>
+      </trkpt>
+      <trkpt lat="28.214920" lon="-16.784560">
+        <ele>555.5</ele>
+        <name>WP0248</name>
+      </trkpt>
+      <trkpt lat="28.214600" lon="-16.784410">
+        <ele>553.1</ele>
+        <name>WP0249</name>
+      </trkpt>
+      <trkpt lat="28.214380" lon="-16.783810">
+        <ele>554.4</ele>
+        <name>WP0250</name>
+      </trkpt>
+      <trkpt lat="28.212410" lon="-16.781910">
+        <ele>569.0</ele>
+        <name>WP0251</name>
+      </trkpt>
+      <trkpt lat="28.210420" lon="-16.781520">
+        <ele>574.0</ele>
+        <name>WP0252</name>
+      </trkpt>
+      <trkpt lat="28.207930" lon="-16.779260">
+        <ele>573.2</ele>
+        <name>WP0253</name>
+      </trkpt>
+      <trkpt lat="28.208240" lon="-16.774000">
+        <ele>592.9</ele>
+        <name>WP0254</name>
+      </trkpt>
+      <trkpt lat="28.207520" lon="-16.772320">
+        <ele>601.9</ele>
+        <name>WP0255</name>
+      </trkpt>
+      <trkpt lat="28.206170" lon="-16.771190">
+        <ele>592.1</ele>
+        <name>WP0256</name>
+      </trkpt>
+      <trkpt lat="28.206100" lon="-16.769490">
+        <ele>585.2</ele>
+        <name>WP0257</name>
+      </trkpt>
+      <trkpt lat="28.205920" lon="-16.769230">
+        <ele>587.8</ele>
+        <name>WP0258</name>
+      </trkpt>
+      <trkpt lat="28.205130" lon="-16.769950">
+        <ele>595.6</ele>
+        <name>WP0259</name>
+      </trkpt>
+      <trkpt lat="28.204070" lon="-16.769740">
+        <ele>603.7</ele>
+        <name>WP0260</name>
+      </trkpt>
+      <trkpt lat="28.202640" lon="-16.768190">
+        <ele>607.4</ele>
+        <name>WP0261</name>
+      </trkpt>
+      <trkpt lat="28.202300" lon="-16.768010">
+        <ele>606.6</ele>
+        <name>WP0262</name>
+      </trkpt>
+      <trkpt lat="28.200180" lon="-16.768960">
+        <ele>592.4</ele>
+        <name>WP0263</name>
+      </trkpt>
+      <trkpt lat="28.199600" lon="-16.769010">
+        <ele>589.7</ele>
+        <name>WP0264</name>
+      </trkpt>
+      <trkpt lat="28.198040" lon="-16.767510">
+        <ele>577.0</ele>
+        <name>WP0265</name>
+      </trkpt>
+      <trkpt lat="28.197720" lon="-16.767420">
+        <ele>576.3</ele>
+        <name>WP0266</name>
+      </trkpt>
+      <trkpt lat="28.197460" lon="-16.767490">
+        <ele>576.7</ele>
+        <name>WP0267</name>
+      </trkpt>
+      <trkpt lat="28.195920" lon="-16.768840">
+        <ele>575.2</ele>
+        <name>WP0268</name>
+      </trkpt>
+      <trkpt lat="28.195380" lon="-16.768900">
+        <ele>570.0</ele>
+        <name>WP0269</name>
+      </trkpt>
+      <trkpt lat="28.193330" lon="-16.765890">
+        <ele>546.1</ele>
+        <name>WP0270</name>
+      </trkpt>
+      <trkpt lat="28.192780" lon="-16.765370">
+        <ele>544.3</ele>
+        <name>WP0271</name>
+      </trkpt>
+      <trkpt lat="28.189380" lon="-16.765830">
+        <ele>567.1</ele>
+        <name>WP0272</name>
+      </trkpt>
+      <trkpt lat="28.181010" lon="-16.765480">
+        <ele>513.6</ele>
+        <name>WP0273</name>
+      </trkpt>
+      <trkpt lat="28.170950" lon="-16.767140">
+        <ele>465.3</ele>
+        <name>WP0274</name>
+      </trkpt>
+      <trkpt lat="28.169790" lon="-16.766750">
+        <ele>458.9</ele>
+        <name>WP0275</name>
+      </trkpt>
+      <trkpt lat="28.166810" lon="-16.763770">
+        <ele>439.7</ele>
+        <name>WP0276</name>
+      </trkpt>
+      <trkpt lat="28.165860" lon="-16.763240">
+        <ele>437.5</ele>
+        <name>WP0277</name>
+      </trkpt>
+      <trkpt lat="28.165340" lon="-16.763140">
+        <ele>437.7</ele>
+        <name>WP0278</name>
+      </trkpt>
+      <trkpt lat="28.159290" lon="-16.763100">
+        <ele>423.1</ele>
+        <name>WP0279</name>
+      </trkpt>
+      <trkpt lat="28.158390" lon="-16.763220">
+        <ele>417.8</ele>
+        <name>WP0280</name>
+      </trkpt>
+      <trkpt lat="28.154850" lon="-16.764260">
+        <ele>401.9</ele>
+        <name>WP0281</name>
+      </trkpt>
+      <trkpt lat="28.153730" lon="-16.764320">
+        <ele>393.3</ele>
+        <name>WP0282</name>
+      </trkpt>
+      <trkpt lat="28.152300" lon="-16.764020">
+        <ele>387.1</ele>
+        <name>WP0283</name>
+      </trkpt>
+      <trkpt lat="28.147270" lon="-16.761890">
+        <ele>354.7</ele>
+        <name>WP0284</name>
+      </trkpt>
+      <trkpt lat="28.145370" lon="-16.760820">
+        <ele>340.6</ele>
+        <name>WP0285</name>
+      </trkpt>
+      <trkpt lat="28.144010" lon="-16.759540">
+        <ele>328.3</ele>
+        <name>WP0286</name>
+      </trkpt>
+      <trkpt lat="28.143310" lon="-16.757190">
+        <ele>317.3</ele>
+        <name>WP0287</name>
+      </trkpt>
+      <trkpt lat="28.143120" lon="-16.756950">
+        <ele>316.0</ele>
+        <name>WP0288</name>
+      </trkpt>
+      <trkpt lat="28.142710" lon="-16.756850">
+        <ele>316.0</ele>
+        <name>WP0289</name>
+      </trkpt>
+      <trkpt lat="28.141090" lon="-16.757260">
+        <ele>311.9</ele>
+        <name>WP0290</name>
+      </trkpt>
+      <trkpt lat="28.140610" lon="-16.757020">
+        <ele>309.4</ele>
+        <name>WP0291</name>
+      </trkpt>
+      <trkpt lat="28.139950" lon="-16.756000">
+        <ele>304.4</ele>
+        <name>WP0292</name>
+      </trkpt>
+      <trkpt lat="28.138740" lon="-16.755890">
+        <ele>300.6</ele>
+        <name>WP0293</name>
+      </trkpt>
+      <trkpt lat="28.137940" lon="-16.753910">
+        <ele>291.1</ele>
+        <name>WP0294</name>
+      </trkpt>
+      <trkpt lat="28.133940" lon="-16.750260">
+        <ele>274.0</ele>
+        <name>WP0295</name>
+      </trkpt>
+      <trkpt lat="28.133050" lon="-16.748690">
+        <ele>269.8</ele>
+        <name>WP0296</name>
+      </trkpt>
+      <trkpt lat="28.132590" lon="-16.748480">
+        <ele>269.8</ele>
+        <name>WP0297</name>
+      </trkpt>
+      <trkpt lat="28.131590" lon="-16.748560">
+        <ele>265.1</ele>
+        <name>WP0298</name>
+      </trkpt>
+      <trkpt lat="28.130510" lon="-16.747260">
+        <ele>256.4</ele>
+        <name>WP0299</name>
+      </trkpt>
+      <trkpt lat="28.127200" lon="-16.744440">
+        <ele>233.1</ele>
+        <name>WP0300</name>
+      </trkpt>
+      <trkpt lat="28.127190" lon="-16.744060">
+        <ele>232.8</ele>
+        <name>WP0301</name>
+      </trkpt>
+      <trkpt lat="28.127590" lon="-16.743710">
+        <ele>235.5</ele>
+        <name>WP0302</name>
+      </trkpt>
+      <trkpt lat="28.127790" lon="-16.743120">
+        <ele>241.1</ele>
+        <name>WP0303</name>
+      </trkpt>
+      <trkpt lat="28.126680" lon="-16.742020">
+        <ele>239.6</ele>
+        <name>WP0304</name>
+      </trkpt>
+      <trkpt lat="28.127790" lon="-16.743120">
+        <ele>240.8</ele>
+        <name>WP0305</name>
+      </trkpt>
+      <trkpt lat="28.127580" lon="-16.743870">
+        <ele>233.3</ele>
+        <name>WP0306</name>
+      </trkpt>
+      <trkpt lat="28.127740" lon="-16.744340">
+        <ele>234.5</ele>
+        <name>WP0307</name>
+      </trkpt>
+      <trkpt lat="28.127160" lon="-16.745060">
+        <ele>229.0</ele>
+        <name>WP0308</name>
+      </trkpt>
+      <trkpt lat="28.126120" lon="-16.748790">
+        <ele>212.6</ele>
+        <name>WP0309</name>
+      </trkpt>
+      <trkpt lat="28.126630" lon="-16.751180">
+        <ele>193.3</ele>
+        <name>WP0310</name>
+      </trkpt>
+      <trkpt lat="28.127470" lon="-16.752210">
+        <ele>184.2</ele>
+        <name>WP0311</name>
+      </trkpt>
+      <trkpt lat="28.127660" lon="-16.752670">
+        <ele>179.4</ele>
+        <name>WP0312</name>
+      </trkpt>
+      <trkpt lat="28.127450" lon="-16.754770">
+        <ele>173.6</ele>
+        <name>WP0313</name>
+      </trkpt>
+      <trkpt lat="28.128000" lon="-16.755930">
+        <ele>168.4</ele>
+        <name>WP0314</name>
+      </trkpt>
+      <trkpt lat="28.128130" lon="-16.757390">
+        <ele>163.2</ele>
+        <name>WP0315</name>
+      </trkpt>
+      <trkpt lat="28.129280" lon="-16.760330">
+        <ele>151.3</ele>
+        <name>WP0316</name>
+      </trkpt>
+      <trkpt lat="28.131340" lon="-16.763120">
+        <ele>145.3</ele>
+        <name>WP0317</name>
+      </trkpt>
+      <trkpt lat="28.132140" lon="-16.763790">
+        <ele>145.0</ele>
+        <name>WP0318</name>
+      </trkpt>
+      <trkpt lat="28.132330" lon="-16.763790">
+        <ele>145.1</ele>
+        <name>WP0319</name>
+      </trkpt>
+      <trkpt lat="28.132350" lon="-16.763970">
+        <ele>145.1</ele>
+        <name>WP0320</name>
+      </trkpt>
+      <trkpt lat="28.134020" lon="-16.765350">
+        <ele>142.9</ele>
+        <name>WP0321</name>
+      </trkpt>
+      <trkpt lat="28.134280" lon="-16.765740">
+        <ele>140.6</ele>
+        <name>WP0322</name>
+      </trkpt>
+      <trkpt lat="28.134160" lon="-16.767790">
+        <ele>136.6</ele>
+        <name>WP0323</name>
+      </trkpt>
+      <trkpt lat="28.134830" lon="-16.768710">
+        <ele>133.9</ele>
+        <name>WP0324</name>
+      </trkpt>
+      <trkpt lat="28.134940" lon="-16.769210">
+        <ele>133.5</ele>
+        <name>WP0325</name>
+      </trkpt>
+      <trkpt lat="28.133900" lon="-16.772840">
+        <ele>115.7</ele>
+        <name>WP0326</name>
+      </trkpt>
+      <trkpt lat="28.133980" lon="-16.773060">
+        <ele>115.4</ele>
+        <name>WP0327</name>
+      </trkpt>
+      <trkpt lat="28.133810" lon="-16.773160">
+        <ele>114.4</ele>
+        <name>WP0328</name>
+      </trkpt>
+      <trkpt lat="28.133630" lon="-16.773680">
+        <ele>110.5</ele>
+        <name>WP0329</name>
+      </trkpt>
+      <trkpt lat="28.133550" lon="-16.774870">
+        <ele>102.0</ele>
+        <name>WP0330</name>
+      </trkpt>
+      <trkpt lat="28.135930" lon="-16.779350">
+        <ele>89.4</ele>
+        <name>WP0331</name>
+      </trkpt>
+      <trkpt lat="28.137350" lon="-16.781470">
+        <ele>92.1</ele>
+        <name>WP0332</name>
+      </trkpt>
+      <trkpt lat="28.139340" lon="-16.782540">
+        <ele>82.0</ele>
+        <name>WP0333</name>
+      </trkpt>
+      <trkpt lat="28.139780" lon="-16.782940">
+        <ele>78.2</ele>
+        <name>WP0334</name>
+      </trkpt>
+      <trkpt lat="28.140800" lon="-16.785340">
+        <ele>65.1</ele>
+        <name>WP0335</name>
+      </trkpt>
+      <trkpt lat="28.150380" lon="-16.794100">
+        <ele>86.6</ele>
+        <name>WP0336</name>
+      </trkpt>
+      <trkpt lat="28.150980" lon="-16.794270">
+        <ele>86.3</ele>
+        <name>WP0337</name>
+      </trkpt>
+      <trkpt lat="28.152960" lon="-16.793890">
+        <ele>87.6</ele>
+        <name>WP0338</name>
+      </trkpt>
+      <trkpt lat="28.153310" lon="-16.794080">
+        <ele>89.1</ele>
+        <name>WP0339</name>
+      </trkpt>
+      <trkpt lat="28.154510" lon="-16.795380">
+        <ele>92.7</ele>
+        <name>WP0340</name>
+      </trkpt>
+      <trkpt lat="28.154870" lon="-16.795490">
+        <ele>92.0</ele>
+        <name>WP0341</name>
+      </trkpt>
+      <trkpt lat="28.157670" lon="-16.794950">
+        <ele>82.0</ele>
+        <name>WP0342</name>
+      </trkpt>
+      <trkpt lat="28.159100" lon="-16.794950">
+        <ele>76.5</ele>
+        <name>WP0343</name>
+      </trkpt>
+      <trkpt lat="28.159320" lon="-16.795660">
+        <ele>74.9</ele>
+        <name>WP0344</name>
+      </trkpt>
+      <trkpt lat="28.159300" lon="-16.798660">
+        <ele>92.0</ele>
+        <name>WP0345</name>
+      </trkpt>
+      <trkpt lat="28.159770" lon="-16.799180">
+        <ele>92.4</ele>
+        <name>WP0346</name>
+      </trkpt>
+      <trkpt lat="28.163560" lon="-16.798710">
+        <ele>89.8</ele>
+        <name>WP0347</name>
+      </trkpt>
+      <trkpt lat="28.163730" lon="-16.798520">
+        <ele>89.9</ele>
+        <name>WP0348</name>
+      </trkpt>
+      <trkpt lat="28.163810" lon="-16.795650">
+        <ele>101.4</ele>
+        <name>WP0349</name>
+      </trkpt>
+      <trkpt lat="28.163660" lon="-16.794950">
+        <ele>106.8</ele>
+        <name>WP0350</name>
+      </trkpt>
+      <trkpt lat="28.161910" lon="-16.792860">
+        <ele>125.7</ele>
+        <name>WP0351</name>
+      </trkpt>
+      <trkpt lat="28.161370" lon="-16.791020">
+        <ele>135.6</ele>
+        <name>WP0352</name>
+      </trkpt>
+      <trkpt lat="28.161460" lon="-16.790760">
+        <ele>137.7</ele>
+        <name>WP0353</name>
+      </trkpt>
+      <trkpt lat="28.161720" lon="-16.790700">
+        <ele>139.4</ele>
+        <name>WP0354</name>
+      </trkpt>
+      <trkpt lat="28.162490" lon="-16.791050">
+        <ele>143.5</ele>
+        <name>WP0355</name>
+      </trkpt>
+      <trkpt lat="28.163380" lon="-16.791080">
+        <ele>150.0</ele>
+        <name>WP0356</name>
+      </trkpt>
+      <trkpt lat="28.163590" lon="-16.790720">
+        <ele>152.3</ele>
+        <name>WP0357</name>
+      </trkpt>
+      <trkpt lat="28.163430" lon="-16.790420">
+        <ele>154.8</ele>
+        <name>WP0358</name>
+      </trkpt>
+      <trkpt lat="28.162390" lon="-16.789980">
+        <ele>162.3</ele>
+        <name>WP0359</name>
+      </trkpt>
+      <trkpt lat="28.162130" lon="-16.789540">
+        <ele>165.8</ele>
+        <name>WP0360</name>
+      </trkpt>
+      <trkpt lat="28.161710" lon="-16.786550">
+        <ele>188.4</ele>
+        <name>WP0361</name>
+      </trkpt>
+      <trkpt lat="28.161940" lon="-16.786030">
+        <ele>193.1</ele>
+        <name>WP0362</name>
+      </trkpt>
+      <trkpt lat="28.162220" lon="-16.785920">
+        <ele>194.7</ele>
+        <name>WP0363</name>
+      </trkpt>
+      <trkpt lat="28.163150" lon="-16.786010">
+        <ele>199.7</ele>
+        <name>WP0364</name>
+      </trkpt>
+      <trkpt lat="28.164180" lon="-16.785450">
+        <ele>207.6</ele>
+        <name>WP0365</name>
+      </trkpt>
+      <trkpt lat="28.165410" lon="-16.785610">
+        <ele>216.4</ele>
+        <name>WP0366</name>
+      </trkpt>
+      <trkpt lat="28.165730" lon="-16.785430">
+        <ele>217.8</ele>
+        <name>WP0367</name>
+      </trkpt>
+      <trkpt lat="28.165840" lon="-16.785180">
+        <ele>219.9</ele>
+        <name>WP0368</name>
+      </trkpt>
+      <trkpt lat="28.165810" lon="-16.784800">
+        <ele>220.6</ele>
+        <name>WP0369</name>
+      </trkpt>
+      <trkpt lat="28.164700" lon="-16.783550">
+        <ele>231.6</ele>
+        <name>WP0370</name>
+      </trkpt>
+      <trkpt lat="28.164390" lon="-16.782930">
+        <ele>236.8</ele>
+        <name>WP0371</name>
+      </trkpt>
+      <trkpt lat="28.164060" lon="-16.781910">
+        <ele>245.4</ele>
+        <name>WP0372</name>
+      </trkpt>
+      <trkpt lat="28.164220" lon="-16.780760">
+        <ele>250.8</ele>
+        <name>WP0373</name>
+      </trkpt>
+      <trkpt lat="28.164010" lon="-16.779720">
+        <ele>258.1</ele>
+        <name>WP0374</name>
+      </trkpt>
+      <trkpt lat="28.164330" lon="-16.779550">
+        <ele>259.7</ele>
+        <name>WP0375</name>
+      </trkpt>
+      <trkpt lat="28.165140" lon="-16.780250">
+        <ele>266.3</ele>
+        <name>WP0376</name>
+      </trkpt>
+      <trkpt lat="28.165470" lon="-16.780320">
+        <ele>268.5</ele>
+        <name>WP0377</name>
+      </trkpt>
+      <trkpt lat="28.165810" lon="-16.780190">
+        <ele>270.6</ele>
+        <name>WP0378</name>
+      </trkpt>
+      <trkpt lat="28.166930" lon="-16.779170">
+        <ele>276.9</ele>
+        <name>WP0379</name>
+      </trkpt>
+      <trkpt lat="28.167530" lon="-16.779080">
+        <ele>282.4</ele>
+        <name>WP0380</name>
+      </trkpt>
+      <trkpt lat="28.168150" lon="-16.779530">
+        <ele>286.7</ele>
+        <name>WP0381</name>
+      </trkpt>
+      <trkpt lat="28.168550" lon="-16.779330">
+        <ele>290.0</ele>
+        <name>WP0382</name>
+      </trkpt>
+      <trkpt lat="28.168510" lon="-16.778820">
+        <ele>292.4</ele>
+        <name>WP0383</name>
+      </trkpt>
+      <trkpt lat="28.166320" lon="-16.776360">
+        <ele>317.7</ele>
+        <name>WP0384</name>
+      </trkpt>
+      <trkpt lat="28.166240" lon="-16.775710">
+        <ele>321.3</ele>
+        <name>WP0385</name>
+      </trkpt>
+      <trkpt lat="28.166700" lon="-16.775320">
+        <ele>328.0</ele>
+        <name>WP0386</name>
+      </trkpt>
+      <trkpt lat="28.167560" lon="-16.775470">
+        <ele>337.9</ele>
+        <name>WP0387</name>
+      </trkpt>
+      <trkpt lat="28.168950" lon="-16.774840">
+        <ele>348.3</ele>
+        <name>WP0388</name>
+      </trkpt>
+      <trkpt lat="28.170240" lon="-16.774660">
+        <ele>356.6</ele>
+        <name>WP0389</name>
+      </trkpt>
+      <trkpt lat="28.170380" lon="-16.774400">
+        <ele>360.7</ele>
+        <name>WP0390</name>
+      </trkpt>
+      <trkpt lat="28.170310" lon="-16.773900">
+        <ele>363.2</ele>
+        <name>WP0391</name>
+      </trkpt>
+      <trkpt lat="28.168710" lon="-16.772750">
+        <ele>379.9</ele>
+        <name>WP0392</name>
+      </trkpt>
+      <trkpt lat="28.168650" lon="-16.772330">
+        <ele>385.0</ele>
+        <name>WP0393</name>
+      </trkpt>
+      <trkpt lat="28.168830" lon="-16.772120">
+        <ele>385.7</ele>
+        <name>WP0394</name>
+      </trkpt>
+      <trkpt lat="28.169080" lon="-16.772120">
+        <ele>387.9</ele>
+        <name>WP0395</name>
+      </trkpt>
+      <trkpt lat="28.169940" lon="-16.772840">
+        <ele>393.9</ele>
+        <name>WP0396</name>
+      </trkpt>
+      <trkpt lat="28.170670" lon="-16.772930">
+        <ele>395.0</ele>
+        <name>WP0397</name>
+      </trkpt>
+      <trkpt lat="28.170880" lon="-16.772670">
+        <ele>395.8</ele>
+        <name>WP0398</name>
+      </trkpt>
+      <trkpt lat="28.170740" lon="-16.772100">
+        <ele>396.4</ele>
+        <name>WP0399</name>
+      </trkpt>
+      <trkpt lat="28.170900" lon="-16.771450">
+        <ele>397.5</ele>
+        <name>WP0400</name>
+      </trkpt>
+      <trkpt lat="28.171820" lon="-16.770370">
+        <ele>403.7</ele>
+        <name>WP0401</name>
+      </trkpt>
+      <trkpt lat="28.171670" lon="-16.769900">
+        <ele>410.0</ele>
+        <name>WP0402</name>
+      </trkpt>
+      <trkpt lat="28.170870" lon="-16.769740">
+        <ele>417.3</ele>
+        <name>WP0403</name>
+      </trkpt>
+      <trkpt lat="28.170520" lon="-16.769510">
+        <ele>419.0</ele>
+        <name>WP0404</name>
+      </trkpt>
+      <trkpt lat="28.170070" lon="-16.767970">
+        <ele>430.2</ele>
+        <name>WP0405</name>
+      </trkpt>
+      <trkpt lat="28.169140" lon="-16.767710">
+        <ele>436.6</ele>
+        <name>WP0406</name>
+      </trkpt>
+      <trkpt lat="28.168350" lon="-16.767070">
+        <ele>435.4</ele>
+        <name>WP0407</name>
+      </trkpt>
+      <trkpt lat="28.168160" lon="-16.766340">
+        <ele>435.4</ele>
+        <name>WP0408</name>
+      </trkpt>
+      <trkpt lat="28.168350" lon="-16.767070">
+        <ele>435.4</ele>
+        <name>WP0409</name>
+      </trkpt>
+      <trkpt lat="28.168990" lon="-16.767630">
+        <ele>436.6</ele>
+        <name>WP0410</name>
+      </trkpt>
+      <trkpt lat="28.168540" lon="-16.767030">
+        <ele>442.5</ele>
+        <name>WP0411</name>
+      </trkpt>
+      <trkpt lat="28.168590" lon="-16.766670">
+        <ele>445.7</ele>
+        <name>WP0412</name>
+      </trkpt>
+      <trkpt lat="28.168910" lon="-16.766700">
+        <ele>448.6</ele>
+        <name>WP0413</name>
+      </trkpt>
+      <trkpt lat="28.169310" lon="-16.767200">
+        <ele>454.2</ele>
+        <name>WP0414</name>
+      </trkpt>
+      <trkpt lat="28.169530" lon="-16.767110">
+        <ele>455.4</ele>
+        <name>WP0415</name>
+      </trkpt>
+      <trkpt lat="28.169580" lon="-16.766690">
+        <ele>458.1</ele>
+        <name>WP0416</name>
+      </trkpt>
+      <trkpt lat="28.166810" lon="-16.763770">
+        <ele>439.7</ele>
+        <name>WP0417</name>
+      </trkpt>
+      <trkpt lat="28.165860" lon="-16.763240">
+        <ele>437.6</ele>
+        <name>WP0418</name>
+      </trkpt>
+      <trkpt lat="28.165340" lon="-16.763130">
+        <ele>437.7</ele>
+        <name>WP0419</name>
+      </trkpt>
+      <trkpt lat="28.159290" lon="-16.763100">
+        <ele>423.1</ele>
+        <name>WP0420</name>
+      </trkpt>
+      <trkpt lat="28.157630" lon="-16.763420">
+        <ele>413.5</ele>
+        <name>WP0421</name>
+      </trkpt>
+      <trkpt lat="28.155400" lon="-16.764160">
+        <ele>403.2</ele>
+        <name>WP0422</name>
+      </trkpt>
+      <trkpt lat="28.153730" lon="-16.764320">
+        <ele>393.3</ele>
+        <name>WP0423</name>
+      </trkpt>
+      <trkpt lat="28.152300" lon="-16.764020">
+        <ele>387.1</ele>
+        <name>WP0424</name>
+      </trkpt>
+      <trkpt lat="28.146470" lon="-16.761520">
+        <ele>346.3</ele>
+        <name>WP0425</name>
+      </trkpt>
+      <trkpt lat="28.145370" lon="-16.760820">
+        <ele>340.6</ele>
+        <name>WP0426</name>
+      </trkpt>
+      <trkpt lat="28.144110" lon="-16.759700">
+        <ele>329.0</ele>
+        <name>WP0427</name>
+      </trkpt>
+      <trkpt lat="28.143310" lon="-16.757190">
+        <ele>316.9</ele>
+        <name>WP0428</name>
+      </trkpt>
+      <trkpt lat="28.143120" lon="-16.756950">
+        <ele>316.0</ele>
+        <name>WP0429</name>
+      </trkpt>
+      <trkpt lat="28.142710" lon="-16.756850">
+        <ele>316.0</ele>
+        <name>WP0430</name>
+      </trkpt>
+      <trkpt lat="28.141090" lon="-16.757260">
+        <ele>311.9</ele>
+        <name>WP0431</name>
+      </trkpt>
+      <trkpt lat="28.140610" lon="-16.757020">
+        <ele>309.4</ele>
+        <name>WP0432</name>
+      </trkpt>
+      <trkpt lat="28.139950" lon="-16.756000">
+        <ele>304.4</ele>
+        <name>WP0433</name>
+      </trkpt>
+      <trkpt lat="28.138740" lon="-16.755890">
+        <ele>300.6</ele>
+        <name>WP0434</name>
+      </trkpt>
+      <trkpt lat="28.137940" lon="-16.753910">
+        <ele>291.1</ele>
+        <name>WP0435</name>
+      </trkpt>
+      <trkpt lat="28.133940" lon="-16.750260">
+        <ele>274.0</ele>
+        <name>WP0436</name>
+      </trkpt>
+      <trkpt lat="28.133050" lon="-16.748690">
+        <ele>269.8</ele>
+        <name>WP0437</name>
+      </trkpt>
+      <trkpt lat="28.132590" lon="-16.748480">
+        <ele>269.8</ele>
+        <name>WP0438</name>
+      </trkpt>
+      <trkpt lat="28.131590" lon="-16.748560">
+        <ele>264.5</ele>
+        <name>WP0439</name>
+      </trkpt>
+      <trkpt lat="28.130510" lon="-16.747260">
+        <ele>256.4</ele>
+        <name>WP0440</name>
+      </trkpt>
+      <trkpt lat="28.127200" lon="-16.744440">
+        <ele>233.1</ele>
+        <name>WP0441</name>
+      </trkpt>
+      <trkpt lat="28.127190" lon="-16.744060">
+        <ele>232.8</ele>
+        <name>WP0442</name>
+      </trkpt>
+      <trkpt lat="28.127590" lon="-16.743710">
+        <ele>235.5</ele>
+        <name>WP0443</name>
+      </trkpt>
+      <trkpt lat="28.127690" lon="-16.743390">
+        <ele>238.4</ele>
+        <name>WP0444</name>
+      </trkpt>
+      <trkpt lat="28.127580" lon="-16.743870">
+        <ele>233.3</ele>
+        <name>WP0445</name>
+      </trkpt>
+      <trkpt lat="28.127740" lon="-16.744340">
+        <ele>234.5</ele>
+        <name>WP0446</name>
+      </trkpt>
+      <trkpt lat="28.127260" lon="-16.744810">
+        <ele>232.1</ele>
+        <name>WP0447</name>
+      </trkpt>
+      <trkpt lat="28.126880" lon="-16.746030">
+        <ele>225.4</ele>
+        <name>WP0448</name>
+      </trkpt>
+      <trkpt lat="28.126430" lon="-16.745270">
+        <ele>223.2</ele>
+        <name>WP0449</name>
+      </trkpt>
+      <trkpt lat="28.125420" lon="-16.745160">
+        <ele>219.7</ele>
+        <name>WP0450</name>
+      </trkpt>
+      <trkpt lat="28.124030" lon="-16.743860">
+        <ele>226.9</ele>
+        <name>WP0451</name>
+      </trkpt>
+      <trkpt lat="28.124750" lon="-16.742700">
+        <ele>229.3</ele>
+        <name>WP0452</name>
+      </trkpt>
+      <trkpt lat="28.124680" lon="-16.742460">
+        <ele>229.0</ele>
+        <name>WP0453</name>
+      </trkpt>
+      <trkpt lat="28.122160" lon="-16.740400">
+        <ele>214.8</ele>
+        <name>WP0454</name>
+      </trkpt>
+      <trkpt lat="28.121390" lon="-16.740220">
+        <ele>206.0</ele>
+        <name>WP0455</name>
+      </trkpt>
+      <trkpt lat="28.119550" lon="-16.739210">
+        <ele>195.7</ele>
+        <name>WP0456</name>
+      </trkpt>
+      <trkpt lat="28.118830" lon="-16.738470">
+        <ele>193.2</ele>
+        <name>WP0457</name>
+      </trkpt>
+      <trkpt lat="28.116380" lon="-16.737240">
+        <ele>180.2</ele>
+        <name>WP0458</name>
+      </trkpt>
+      <trkpt lat="28.115250" lon="-16.736740">
+        <ele>179.5</ele>
+        <name>WP0459</name>
+      </trkpt>
+      <trkpt lat="28.114030" lon="-16.736520">
+        <ele>179.7</ele>
+        <name>WP0460</name>
+      </trkpt>
+      <trkpt lat="28.113720" lon="-16.736110">
+        <ele>178.2</ele>
+        <name>WP0461</name>
+      </trkpt>
+      <trkpt lat="28.113160" lon="-16.735980">
+        <ele>173.7</ele>
+        <name>WP0462</name>
+      </trkpt>
+      <trkpt lat="28.112360" lon="-16.735050">
+        <ele>159.8</ele>
+        <name>WP0463</name>
+      </trkpt>
+      <trkpt lat="28.111740" lon="-16.734760">
+        <ele>153.8</ele>
+        <name>WP0464</name>
+      </trkpt>
+      <trkpt lat="28.109350" lon="-16.734320">
+        <ele>138.1</ele>
+        <name>WP0465</name>
+      </trkpt>
+      <trkpt lat="28.108690" lon="-16.734580">
+        <ele>133.6</ele>
+        <name>WP0466</name>
+      </trkpt>
+      <trkpt lat="28.108070" lon="-16.735070">
+        <ele>127.8</ele>
+        <name>WP0467</name>
+      </trkpt>
+      <trkpt lat="28.107590" lon="-16.735070">
+        <ele>124.6</ele>
+        <name>WP0468</name>
+      </trkpt>
+      <trkpt lat="28.107230" lon="-16.734660">
+        <ele>118.6</ele>
+        <name>WP0469</name>
+      </trkpt>
+      <trkpt lat="28.107460" lon="-16.733470">
+        <ele>115.9</ele>
+        <name>WP0470</name>
+      </trkpt>
+      <trkpt lat="28.107400" lon="-16.733170">
+        <ele>117.2</ele>
+        <name>WP0471</name>
+      </trkpt>
+      <trkpt lat="28.106650" lon="-16.732640">
+        <ele>124.8</ele>
+        <name>WP0472</name>
+      </trkpt>
+      <trkpt lat="28.106160" lon="-16.732620">
+        <ele>127.7</ele>
+        <name>WP0473</name>
+      </trkpt>
+      <trkpt lat="28.105390" lon="-16.732870">
+        <ele>127.9</ele>
+        <name>WP0474</name>
+      </trkpt>
+      <trkpt lat="28.104830" lon="-16.733340">
+        <ele>125.2</ele>
+        <name>WP0475</name>
+      </trkpt>
+      <trkpt lat="28.103950" lon="-16.733650">
+        <ele>121.9</ele>
+        <name>WP0476</name>
+      </trkpt>
+      <trkpt lat="28.103790" lon="-16.733490">
+        <ele>119.7</ele>
+        <name>WP0477</name>
+      </trkpt>
+      <trkpt lat="28.103770" lon="-16.733160">
+        <ele>117.1</ele>
+        <name>WP0478</name>
+      </trkpt>
+      <trkpt lat="28.103070" lon="-16.732160">
+        <ele>108.9</ele>
+        <name>WP0479</name>
+      </trkpt>
+      <trkpt lat="28.102580" lon="-16.731840">
+        <ele>108.8</ele>
+        <name>WP0480</name>
+      </trkpt>
+      <trkpt lat="28.102530" lon="-16.731490">
+        <ele>107.0</ele>
+        <name>WP0481</name>
+      </trkpt>
+      <trkpt lat="28.102820" lon="-16.730650">
+        <ele>107.1</ele>
+        <name>WP0482</name>
+      </trkpt>
+      <trkpt lat="28.102700" lon="-16.730370">
+        <ele>108.5</ele>
+        <name>WP0483</name>
+      </trkpt>
+      <trkpt lat="28.101390" lon="-16.730650">
+        <ele>107.5</ele>
+        <name>WP0484</name>
+      </trkpt>
+      <trkpt lat="28.093720" lon="-16.729420">
+        <ele>76.3</ele>
+        <name>WP0485</name>
+      </trkpt>
+      <trkpt lat="28.093550" lon="-16.728490">
+        <ele>77.7</ele>
+        <name>WP0486</name>
+      </trkpt>
+      <trkpt lat="28.092880" lon="-16.728390">
+        <ele>73.3</ele>
+        <name>WP0487</name>
+      </trkpt>
+      <trkpt lat="28.092580" lon="-16.728560">
+        <ele>72.8</ele>
+        <name>WP0488</name>
+      </trkpt>
+      <trkpt lat="28.092280" lon="-16.728290">
+        <ele>71.9</ele>
+        <name>WP0489</name>
+      </trkpt>
+      <trkpt lat="28.091320" lon="-16.728140">
+        <ele>67.9</ele>
+        <name>WP0490</name>
+      </trkpt>
+      <trkpt lat="28.090120" lon="-16.727510">
+        <ele>66.8</ele>
+        <name>WP0491</name>
+      </trkpt>
+      <trkpt lat="28.089560" lon="-16.728640">
+        <ele>58.1</ele>
+        <name>WP0492</name>
+      </trkpt>
+      <trkpt lat="28.089860" lon="-16.728740">
+        <ele>56.3</ele>
+        <name>WP0493</name>
+      </trkpt>
+      <trkpt lat="28.089990" lon="-16.728970">
+        <ele>54.6</ele>
+        <name>WP0494</name>
+      </trkpt>
+      <trkpt lat="28.089890" lon="-16.729480">
+        <ele>54.0</ele>
+        <name>WP0495</name>
+      </trkpt>
+      <trkpt lat="28.089710" lon="-16.729590">
+        <ele>54.0</ele>
+        <name>WP0496</name>
+      </trkpt>
+      <trkpt lat="28.086920" lon="-16.729140">
+        <ele>53.6</ele>
+        <name>WP0497</name>
+      </trkpt>
+      <trkpt lat="28.086360" lon="-16.729230">
+        <ele>54.8</ele>
+        <name>WP0498</name>
+      </trkpt>
+      <trkpt lat="28.086180" lon="-16.729640">
+        <ele>51.3</ele>
+        <name>WP0499</name>
+      </trkpt>
+      <trkpt lat="28.085820" lon="-16.729540">
+        <ele>51.1</ele>
+        <name>WP0500</name>
+      </trkpt>
+      <trkpt lat="28.085490" lon="-16.729130">
+        <ele>49.2</ele>
+        <name>WP0501</name>
+      </trkpt>
+      <trkpt lat="28.082200" lon="-16.729390">
+        <ele>44.4</ele>
+        <name>WP0502</name>
+      </trkpt>
+      <trkpt lat="28.081797" lon="-16.729426">
+        <ele>43.4</ele>
+        <name>WP0503</name>
+      </trkpt>
+      <trkpt lat="28.081342" lon="-16.729710">
+        <ele>48.2</ele>
+        <name>WP0504</name>
+      </trkpt>
+      <trkpt lat="28.081035" lon="-16.729630">
+        <ele>47.9</ele>
+        <name>WP0505</name>
+      </trkpt>
+      <trkpt lat="28.081077" lon="-16.729206">
+        <ele>50.6</ele>
+        <name>WP0506</name>
+      </trkpt>
+      <trkpt lat="28.081182" lon="-16.728734">
+        <ele>53.5</ele>
+        <name>WP0507</name>
+      </trkpt>
+      <trkpt lat="28.081877" lon="-16.727902">
+        <ele>58.5</ele>
+        <name>WP0508</name>
+      </trkpt>
+      <trkpt lat="28.082232" lon="-16.727135">
+        <ele>67.5</ele>
+        <name>WP0509</name>
+      </trkpt>
+      <trkpt lat="28.082578" lon="-16.727044">
+        <ele>68.6</ele>
+        <name>WP0510</name>
+      </trkpt>
+      <trkpt lat="28.082734" lon="-16.726867">
+        <ele>71.4</ele>
+        <name>WP0511</name>
+      </trkpt>
+      <trkpt lat="28.082776" lon="-16.726218">
+        <ele>32.9</ele>
+        <name>WP0512</name>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>
