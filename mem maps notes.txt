@@ -7,6 +7,35 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+26 Dec 2026
+================================================================================
+
+Prompt 1:
+  I have a number of files in a folder. Each file is number nn_filename.gpx.
+  These are in numerical order, however, I have deleted some of the files and
+  I want a quick way to renumber them keeping the order but without gaps in the
+  numbers. Is it possible to created a .command file that I can drop in to a
+  folder to perform this action. It should work on any folder using the current
+  folder path.
+Prompt 2:
+  Update the gpx filelist on github
+[10:33 UTC] Add renumber-gpx.command Helper & Sync Tenerife GPX Updates
+  Files   : .gitignore, gpx/Tenerife/*, mem maps notes.txt
+            (local helper: renumber-gpx.command)
+  Details :
+  - Added portable macOS script renumber-gpx.command that uses its own folder
+    path, matches nn_*.gpx files non-recursively, sorts numerically (preserving
+    Unicode filenames), checks for case-insensitive/NFC collisions, previews
+    changes with a y/N confirmation prompt, and performs a collision-safe
+    two-pass rename.
+  - Added renumber-gpx.command to .gitignore without a leading slash so it is
+    ignored both at the workspace root and inside any gpx/ subfolder.
+  - Synced updated gpx/Tenerife/ route list to GitHub (removed
+    04_Teide_77_2808.gpx and 08_Teide_63_2948.gpx; renumbered remaining routes
+    04_ through 08_).
+
+
+================================================================================
 25 Dec 2026
 ================================================================================
 
