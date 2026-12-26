@@ -11,6 +11,34 @@ Order      : Newest changes first (automatically updated with each change)
 ================================================================================
 
 Prompt 1:
+  I am getting different files when using the local and remote version of the
+  site. Example:
+
+  Local:
+  Filename: 08_Teide_70_3176.gpx
+  Display name (from gpx <name> tag): 10_Teide_70_3176
+
+  Remote:
+  Filename: 08_Teide_70_3176.gpx
+  Display name (from gpx <name> tag): 08_Teide_70_3176
+
+  The remote version is correct. Is the local version using some sort of cache,
+  I have hard refreshed.
+Prompt 2:
+  Yes, do the permanent fix as I am often changing gpx files here.
+[11:04 UTC] Bypass Browser HTTP Cache When Fetching GPX Files & Library Lists
+  Files   : app.js, mem maps notes.txt
+  Details :
+  - Updated fetchGpxTextByPath() to pass { cache: 'no-store' } for both
+    local/relative and GitHub raw GPX fetches so edited GPX files always load
+    fresh without requiring DevTools cache disabling.
+  - Updated discoverGpxLibraryFromGitHub() and resolveFolderFiles() to pass
+    { cache: 'no-store' } so refreshed folder/file listings also bypass the
+    browser HTTP cache.
+
+--------------------------------------------------------------------------------
+
+Prompt 1:
   I have a number of files in a folder. Each file is number nn_filename.gpx.
   These are in numerical order, however, I have deleted some of the files and
   I want a quick way to renumber them keeping the order but without gaps in the

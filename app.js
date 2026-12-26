@@ -4953,7 +4953,7 @@
     // 1. Try recursive tree on main (discovers root gpx files and subfolders in one request)
     try {
       const treeUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/main?recursive=1`;
-      const res = await fetch(treeUrl, { headers });
+      const res = await fetch(treeUrl, { headers, cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.tree)) {
@@ -5016,7 +5016,7 @@
     // 2. Fallback: GitHub Contents API (branch-agnostic default branch)
     try {
       const contentsUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/gpx`;
-      const res = await fetch(contentsUrl, { headers });
+      const res = await fetch(contentsUrl, { headers, cache: 'no-store' });
       if (res.ok) {
         const items = await res.json();
         if (Array.isArray(items)) {
@@ -5060,7 +5060,8 @@
     const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeRepoPath(folderItem.path)}`;
     try {
       const res = await fetch(url, {
-        headers: { Accept: 'application/vnd.github+json' }
+        headers: { Accept: 'application/vnd.github+json' },
+        cache: 'no-store'
       });
       if (res.ok) {
         const list = await res.json();
@@ -5091,7 +5092,7 @@
   async function fetchGpxTextByPath(relPath, downloadUrl = '') {
     const encodedPath = encodeRepoPath(relPath);
     try {
-      const res = await fetch(encodedPath);
+      const res = await fetch(encodedPath, { cache: 'no-store' });
       if (res.ok) {
         return await res.text();
       }
@@ -5103,7 +5104,7 @@
     const fallbackUrl =
       downloadUrl ||
       `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/${encodedPath}`;
-    const rawRes = await fetch(fallbackUrl);
+    const rawRes = await fetch(fallbackUrl, { cache: 'no-store' });
     if (!rawRes.ok) {
       throw new Error(`Could not load ${relPath} (HTTP ${rawRes.status})`);
     }
