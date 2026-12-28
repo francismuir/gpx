@@ -12,6 +12,7 @@
     <sym>Viewpoint</sym>
     <type>Viewpoint</type>
   </wpt>
+<!-- 
   <wpt lat="53.47683" lon="-3.02487">
     <name>Home</name>
     <sym>Waypoint</sym>
@@ -22,4 +23,5 @@
     <sym>Waypoint</sym>
     <type>Waypoint</type>
   </wpt>
+-->
 </gpx>
