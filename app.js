@@ -239,6 +239,11 @@
     elevHoverReadout: document.getElementById('elev-hover-readout'),
     trackCount: document.getElementById('track-count'),
     btnCloseAllTracks: document.getElementById('btn-close-all-tracks'),
+    tracksBulkToggles: document.getElementById('tracks-bulk-toggles'),
+    toggleAllTracksLabel: document.getElementById('toggle-all-tracks-label'),
+    toggleAllTracks: document.getElementById('toggle-all-tracks'),
+    toggleAllWaypointsLabel: document.getElementById('toggle-all-waypoints-label'),
+    toggleAllWaypoints: document.getElementById('toggle-all-waypoints'),
     trackList: document.getElementById('track-list'),
     pointInspector: document.getElementById('point-inspector'),
     btnGotoCoords: document.getElementById('btn-goto-coords'),
@@ -4054,11 +4059,50 @@
     refreshGpxXmlView();
   }
 
+  function updateBulkTrackTogglesUI() {
+    if (!el.tracksBulkToggles) return;
+    const total = state.tracks.length;
+    el.tracksBulkToggles.classList.toggle('hidden', total === 0);
+    if (total === 0) return;
+
+    const visibleTracks = state.tracks.filter((t) => t.visible !== false);
+    const visibleCount = visibleTracks.length;
+
+    if (el.toggleAllTracks) {
+      el.toggleAllTracks.checked = visibleCount === total;
+      el.toggleAllTracks.indeterminate = visibleCount > 0 && visibleCount < total;
+      if (el.toggleAllTracksLabel) {
+        el.toggleAllTracksLabel.title =
+          visibleCount === total ? 'Hide all tracks on the map' : 'Show all tracks on the map';
+      }
+    }
+
+    if (el.toggleAllWaypoints) {
+      const noTracksVisible = visibleCount === 0;
+      const wpScope = noTracksVisible ? state.tracks : visibleTracks;
+      const wpVisibleCount = wpScope.filter((t) => t.showWaypoints !== false).length;
+
+      el.toggleAllWaypoints.disabled = noTracksVisible;
+      el.toggleAllWaypoints.checked = wpVisibleCount === wpScope.length;
+      el.toggleAllWaypoints.indeterminate = wpVisibleCount > 0 && wpVisibleCount < wpScope.length;
+
+      if (el.toggleAllWaypointsLabel) {
+        el.toggleAllWaypointsLabel.classList.toggle('disabled', noTracksVisible);
+        el.toggleAllWaypointsLabel.title = noTracksVisible
+          ? 'Show at least one track to toggle waypoints'
+          : (wpVisibleCount === wpScope.length
+            ? 'Hide waypoints on all tracks'
+            : 'Show waypoints on all tracks');
+      }
+    }
+  }
+
   function renderSidebarTrackList() {
     el.trackCount.textContent = String(state.tracks.length);
     if (el.btnCloseAllTracks) {
       el.btnCloseAllTracks.classList.toggle('hidden', state.tracks.length === 0);
     }
+    updateBulkTrackTogglesUI();
     updateTripSummaryUI();
 
     if (state.tracks.length === 0) {
@@ -5676,6 +5720,42 @@
 
   if (el.btnCloseAllTracks) {
     el.btnCloseAllTracks.addEventListener('click', closeAllTracks);
+  }
+
+  if (el.toggleAllTracks) {
+    el.toggleAllTracks.addEventListener('change', (ev) => {
+      if (state.tracks.length === 0) return;
+      const nextVisible = Boolean(ev.target.checked);
+      state.tracks.forEach((t) => {
+        t.visible = nextVisible;
+      });
+      if (!nextVisible) {
+        clearElevationHoverMarker();
+        if (state.selectedPoi) {
+          clearPointInspector();
+        }
+        map.closePopup();
+      }
+      state.tracks.forEach((t) => renderTrackOnMap(t));
+      renderActiveTrackGradientLine();
+      renderDistanceMarkersForActiveTrack();
+      renderSidebarTrackList();
+    });
+  }
+
+  if (el.toggleAllWaypoints) {
+    el.toggleAllWaypoints.addEventListener('change', (ev) => {
+      if (state.tracks.length === 0) return;
+      const nextShowWaypoints = Boolean(ev.target.checked);
+      state.tracks.forEach((t) => {
+        t.showWaypoints = nextShowWaypoints;
+      });
+      if (!nextShowWaypoints) {
+        map.closePopup();
+      }
+      state.tracks.forEach((t) => renderTrackOnMap(t));
+      renderSidebarTrackList();
+    });
   }
 
   // ==================== NEARBY CYCLING POIs (OSM NOMINATIM) ====================

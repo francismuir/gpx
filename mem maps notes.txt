@@ -7,6 +7,30 @@ Order      : Newest changes first (automatically updated with each change)
 
 
 ================================================================================
+28 Dec 2026
+================================================================================
+
+Prompt 1:
+  Add the option to hide all waypoints and hide all tracks at the top of the
+  Tracks panel.
+Prompt 2:
+  Add the option to toggle all waypoints and toggle all tracks at the top of
+  the Tracks panel.
+[15:42 UTC] Add Bulk Show/Hide All Tracks & Waypoints Toggles in Tracks Panel
+  Files   : index.html, styles.css, app.js, mem maps notes.txt
+  Details :
+  - Added a bulk visibility bar (#tracks-bulk-toggles) at the top of the Tracks
+    panel with "Show all tracks" and "Show all waypoints" checkboxes, shown
+    whenever at least one track is loaded.
+  - Added updateBulkTrackTogglesUI() to keep both checkboxes synchronized with
+    individual track states using tri-state (indeterminate) indicators when
+    only some tracks or waypoints are visible.
+  - Disabled the "Show all waypoints" toggle when all tracks are hidden, and
+    updated map layers, gradient line, distance markers, popups, hover pin, and
+    trip totals whenever either bulk toggle changes.
+
+
+================================================================================
 26 Dec 2026
 ================================================================================
 

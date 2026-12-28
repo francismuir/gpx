@@ -849,6 +849,22 @@ body {
   border-radius: 2px;
 }
 
+/* Bulk Track Visibility Toggles */
+.tracks-bulk-toggles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 10px;
+  margin-bottom: 9px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
 /* Multi-Day Trip Summary Bar */
 .trip-summary-bar {
   background: rgba(16, 185, 129, 0.08);
